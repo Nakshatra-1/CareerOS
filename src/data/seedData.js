@@ -1,0 +1,474 @@
+export const DEMO_PROFILE = {
+  name: 'Aarav Sharma',
+  college: 'National Institute of Technology',
+  degreeBranch: 'BTech CSE',
+  academicYear: 'Year 3',
+  graduationYear: '2027',
+  interests: ['Full-Stack Web Apps', 'Applied AI', 'Developer Tools', 'Product Design'],
+  skills: ['JavaScript', 'React', 'Python', 'HTML/CSS', 'Git', 'SQL'],
+  careerGoals:
+    'Land a Summer 2026 Software Engineering internship and build strong full-stack AI projects for my portfolio.',
+  weeklyHours: 10,
+  targetRole: 'Full-Stack AI Engineer',
+};
+
+export const EMPTY_PROFILE = {
+  name: '',
+  college: '',
+  degreeBranch: '',
+  academicYear: 'Year 2',
+  graduationYear: '2028',
+  interests: [],
+  skills: [],
+  careerGoals: '',
+  weeklyHours: 8,
+  targetRole: '',
+};
+
+export const DEMO_RESUME_TEXT = `Aarav Sharma
+BTech Computer Science & Engineering (Year 3, Class of 2027) — National Institute of Technology
+Skills: JavaScript, React, Python, HTML/CSS, Git, SQL, Node.js
+
+Projects:
+- AI Study Note Summarizer: Built a React + Node.js web app that converts lecture notes into study flashcards and quizzes.
+- Campus Club Portal: Created responsive event pages in HTML/CSS and JavaScript for 400+ students.
+
+Experience:
+- Technical Coordinator, Campus Coding Club (2025 - Present): Organized weekly beginner web workshops and mentored 25 first-year students.`;
+
+export const DEMO_DISCOVER_STARTER = [
+  {
+    id: 'demo-career-1',
+    title: 'Full-Stack AI Engineer',
+    matchScore: 92,
+    summary:
+      'Combines modern web engineering (React, Node.js) with practical LLM/AI integrations for user-facing products.',
+    whyItFits:
+      'Matches your React, JavaScript, and Python foundation alongside your interest in Applied AI and Full-Stack Web Apps.',
+    requiredSkills: ['React', 'Node.js', 'REST APIs', 'Prompt Engineering', 'PostgreSQL'],
+    nextSteps: [
+      'Complete backend API authentication & database modeling',
+      'Ship 1 end-to-end AI project with clean error handling',
+      'Apply to full-stack & AI product internships',
+    ],
+  },
+  {
+    id: 'demo-career-2',
+    title: 'Software Development Engineer (Full-Stack)',
+    matchScore: 88,
+    summary:
+      'Designs, builds, and maintains scalable web applications across frontend interfaces and backend APIs.',
+    whyItFits:
+      'Directly aligns with your CS coursework, Git workflow, SQL, and React experience.',
+    requiredSkills: ['TypeScript', 'Node.js', 'System Design Basics', 'Testing', 'SQL'],
+    nextSteps: [
+      'Build one full-stack CRUD app with automated tests',
+      'Practice core data structures & algorithms weekly',
+    ],
+  },
+  {
+    id: 'demo-career-3',
+    title: 'Developer Tools & Product Engineer',
+    matchScore: 81,
+    summary:
+      'Focuses on intuitive interfaces, CLI/SDK workflows, and productivity tools for software builders.',
+    whyItFits:
+      'Connects your Product Design curiosity with Developer Tools and frontend craftsmanship.',
+    requiredSkills: ['JavaScript', 'UI Architecture', 'APIs', 'Documentation', 'Accessibility'],
+    nextSteps: [
+      'Contribute to an open-source developer utility',
+      'Document architecture decisions in project READMEs',
+    ],
+  },
+];
+
+export const DEMO_ROADMAP_STARTER = {
+  targetRole: 'Full-Stack AI Engineer',
+  totalDuration: '12 Weeks (Sample Demo Plan)',
+  weeklyCommitment: '10 hrs/week',
+  phases: [
+    {
+      id: 'demo-phase-1',
+      title: 'Phase 1: Core Full-Stack Foundations',
+      timeline: 'Weeks 1–4',
+      learningGoal: 'Solidify frontend state patterns and build clean REST APIs.',
+      milestones: [
+        {
+          id: 'demo-m-1',
+          title: 'Modern React & Component Architecture',
+          description: 'Master hooks, shared context state, and accessible form patterns.',
+          skills: ['React', 'Accessibility'],
+          tasks: [
+            'Refactor state into clean Context providers',
+            'Practice responsive Tailwind layouts',
+          ],
+        },
+        {
+          id: 'demo-m-2',
+          title: 'Node.js, Express & REST API Design',
+          description: 'Build validated backend routes with safe error handling.',
+          skills: ['Node.js', 'REST APIs'],
+          tasks: [
+            'Implement request validation and HTTP status codes',
+            'Keep API keys strictly on the backend',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'demo-phase-2',
+      title: 'Phase 2: Applied AI & Portfolio Build',
+      timeline: 'Weeks 5–8',
+      learningGoal: 'Ship an AI-powered full-stack project with structured outputs.',
+      milestones: [
+        {
+          id: 'demo-m-3',
+          title: 'Structured AI Outputs & Caching',
+          description: 'Design strict JSON schemas and response caching for fast UX.',
+          skills: ['Applied AI', 'Structured Outputs'],
+          tasks: [
+            'Build a backend AI proxy endpoint',
+            'Add loading, empty, and retry states',
+          ],
+        },
+        {
+          id: 'demo-m-4',
+          title: 'Deploy End-to-End Capstone Project',
+          description: 'Ship a documented project with clear README and live walkthrough.',
+          skills: ['Docker', 'Deployment'],
+          tasks: [
+            'Write architecture summary and setup steps',
+            'Add project to CareerOS Portfolio Showcase',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'demo-phase-3',
+      title: 'Phase 3: Interview & Internship Launch',
+      timeline: 'Weeks 9–12',
+      learningGoal: 'Polish resume, prepare interviews, and apply consistently.',
+      milestones: [
+        {
+          id: 'demo-m-5',
+          title: 'Resume & LinkedIn Impact Audit',
+          description: 'Quantify project outcomes and align keywords with target roles.',
+          skills: ['Technical Communication'],
+          tasks: [
+            'Run Resume Analyzer on latest draft',
+            'Update LinkedIn headline and About summary',
+          ],
+        },
+        {
+          id: 'demo-m-6',
+          title: 'Mock Technical & Project Interviews',
+          description: 'Practice explaining architecture trade-offs and core CS fundamentals.',
+          skills: ['Interview Prep'],
+          tasks: [
+            'Prepare 3 STAR stories from projects',
+            'Practice role-specific technical questions',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const SAMPLE_CURATED_OPPORTUNITIES = [
+  {
+    id: 'opp-1',
+    title: 'Major League Hacking (MLH) Student Hackathons',
+    category: 'Hackathon',
+    deadline: 'Sample Entry • Seasonal',
+    eligibility: 'College & university students worldwide',
+    mode: 'Online / In-Person',
+    url: 'https://mlh.io/seasons/2026/events',
+    summary:
+      'Weekend student hackathons for shipping team projects, learning APIs, and meeting mentors.',
+    tags: ['Hackathon', 'Teamwork', 'Portfolio'],
+  },
+  {
+    id: 'opp-2',
+    title: 'Google Summer of Code (GSoC)',
+    category: 'Student Programme',
+    deadline: 'Sample Entry • Annual Spring',
+    eligibility: 'University students & open-source beginners (18+)',
+    mode: 'Remote',
+    url: 'https://summerofcode.withgoogle.com/',
+    summary:
+      'Global mentored open-source coding programme connecting students with established orgs.',
+    tags: ['Open Source', 'Mentorship'],
+  },
+  {
+    id: 'opp-3',
+    title: 'Devpost Student Hackathons & Challenges',
+    category: 'Competition',
+    deadline: 'Sample Entry • Rolling',
+    eligibility: 'Open to students & early-career builders',
+    mode: 'Online',
+    url: 'https://devpost.com/hackathons',
+    summary:
+      'Curated directory of AI, web, and cloud buildathons with judged demos and prizes.',
+    tags: ['AI', 'Web', 'Demos'],
+  },
+  {
+    id: 'opp-4',
+    title: 'GitHub Campus & Student Developer Pack',
+    category: 'Scholarship',
+    deadline: 'Sample Entry • Year-Round',
+    eligibility: 'Verified enrolled students with school email/ID',
+    mode: 'Global',
+    url: 'https://education.github.com/pack',
+    summary:
+      'Free cloud credits, developer tools, domains, and learning workshops for college students.',
+    tags: ['Student Perks', 'Cloud', 'Tools'],
+  },
+  {
+    id: 'opp-5',
+    title: 'Campus Systems & Cloud Architecture Workshop',
+    category: 'Workshop',
+    deadline: 'Sample Entry • Monthly',
+    eligibility: '1st–4th year engineering & CS students',
+    mode: 'Hybrid',
+    url: 'https://cloud.google.com/learn',
+    summary:
+      'Hands-on beginner workshop covering containers, API security, and deploying web apps.',
+    tags: ['Cloud', 'Containers'],
+  },
+];
+
+export const SAMPLE_CURATED_JOBS = [
+  {
+    id: 'job-1',
+    company: 'CloudSpark Labs (Sample)',
+    role: 'Software Engineering Intern (Frontend & AI)',
+    location: 'Bengaluru / Hybrid',
+    type: 'Internship',
+    requiredSkills: ['React', 'JavaScript', 'REST APIs'],
+    matchHint: 'Matches React & JavaScript skills',
+    status: 'Applied',
+  },
+  {
+    id: 'job-2',
+    company: 'EduPulse Tech (Sample)',
+    role: 'Junior Full-Stack Developer Intern',
+    location: 'Remote',
+    type: 'Internship',
+    requiredSkills: ['Python', 'Node.js', 'SQL'],
+    matchHint: 'Matches Python & Web App interests',
+    status: 'Saved',
+  },
+  {
+    id: 'job-3',
+    company: 'NorthStar Analytics (Sample)',
+    role: 'Associate Product Engineer (New Grad)',
+    location: 'Hyderabad',
+    type: 'Full-time',
+    requiredSkills: ['React', 'SQL', 'Product Design'],
+    matchHint: 'Matches SQL & Product Design interests',
+    status: 'Saved',
+  },
+  {
+    id: 'job-4',
+    company: 'Apex Cloud Systems (Sample)',
+    role: 'Cloud & Backend Intern',
+    location: 'Pune / Hybrid',
+    type: 'Internship',
+    requiredSkills: ['Node.js', 'Docker', 'Git'],
+    matchHint: 'Builds backend & deployment readiness',
+    status: 'Saved',
+  },
+];
+
+export const SAMPLE_LEARNING_RESOURCES = [
+  {
+    id: 'res-1',
+    title: 'Modern React & State Management Patterns',
+    provider: 'React Docs (Curated)',
+    skill: 'React',
+    duration: '4 hrs',
+    level: 'Intermediate',
+    description: 'Understand hooks, shared context, and clean component composition.',
+  },
+  {
+    id: 'res-2',
+    title: 'Node.js & REST API Design for Student Projects',
+    provider: 'MDN & Express Guide (Curated)',
+    skill: 'Backend APIs',
+    duration: '5 hrs',
+    level: 'Beginner',
+    description: 'Learn Express routing, input validation, and safe error handling.',
+  },
+  {
+    id: 'res-3',
+    title: 'Structured JSON Outputs & Prompt Engineering',
+    provider: 'Groq Docs (Curated)',
+    skill: 'Applied AI',
+    duration: '3 hrs',
+    level: 'Beginner',
+    description: 'Use strict JSON schemas on your backend to build reliable AI UIs.',
+  },
+];
+
+export const SAMPLE_PROJECTS = [
+  {
+    id: 'proj-1',
+    title: 'AI Study Note Summarizer',
+    description:
+      'Web app that turns lecture notes into structured study flashcards and quick practice quizzes.',
+    techStack: ['React', 'Node.js', 'Groq API'],
+    status: 'Completed',
+    highlight: 'Reduced exam revision prep time with structured quiz generation.',
+  },
+  {
+    id: 'proj-2',
+    title: 'Campus Placement Readiness Tracker',
+    description:
+      'Organise weekly coding practice, mock interviews, and internship deadlines in one workspace.',
+    techStack: ['React', 'Tailwind CSS', 'localStorage'],
+    status: 'In Progress',
+    highlight: 'Built responsive checklist UI with persistent browser storage.',
+  },
+];
+
+export function createDemoState() {
+  return {
+    version: 2,
+    hasOnboarded: true,
+    mode: 'demo',
+    profile: { ...DEMO_PROFILE },
+    discover: {
+      recommendations: DEMO_DISCOVER_STARTER,
+      isDemoStarter: true,
+      cacheKey: '',
+      lastUpdated: new Date().toISOString(),
+    },
+    roadmap: {
+      ...DEMO_ROADMAP_STARTER,
+      completedMilestoneIds: ['demo-m-1', 'demo-m-2'],
+      isDemoStarter: true,
+      cacheKey: '',
+      lastUpdated: new Date().toISOString(),
+    },
+    learn: {
+      targetRole: DEMO_PROFILE.targetRole,
+      nextRecommendedTopic: 'Structured AI Outputs & Backend Validation',
+      currentStrengths: ['JavaScript', 'React', 'Python', 'Git'],
+      skillGaps: [
+        {
+          skill: 'TypeScript & Schema Validation',
+          priority: 'High',
+          reason: 'Helps prevent runtime bugs in full-stack student and internship codebases.',
+        },
+        {
+          skill: 'Docker & Cloud Deployment',
+          priority: 'Medium',
+          reason: 'Essential for shipping projects beyond localhost in hackathons and interviews.',
+        },
+      ],
+      aiResources: [],
+      resources: SAMPLE_LEARNING_RESOURCES,
+      completedIds: ['res-1'],
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    build: {
+      targetRole: DEMO_PROFILE.targetRole,
+      projects: SAMPLE_PROJECTS,
+      aiIdeas: [],
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    opportunities: {
+      items: SAMPLE_CURATED_OPPORTUNITIES,
+      statusById: {
+        'opp-1': 'Saved',
+        'opp-2': 'Applied',
+      },
+    },
+    identity: {
+      resumeText: DEMO_RESUME_TEXT,
+      achievements: [
+        'Mentored 25 first-year students in Campus Coding Club web workshops',
+        'Top-10 finalist at Intra-College Hackathon 2025',
+      ],
+      summaryData: null,
+      lastAnalysis: null,
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    jobs: {
+      listings: SAMPLE_CURATED_JOBS,
+      interviewPrep: null,
+      cacheKey: '',
+    },
+    agent: {
+      messages: [],
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function createPersonalState(profile) {
+  return {
+    version: 2,
+    hasOnboarded: true,
+    mode: 'personal',
+    profile: { ...EMPTY_PROFILE, ...profile },
+    discover: {
+      recommendations: [],
+      isDemoStarter: false,
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    roadmap: {
+      targetRole: profile?.targetRole || '',
+      totalDuration: '',
+      weeklyCommitment: '',
+      phases: [],
+      completedMilestoneIds: [],
+      isDemoStarter: false,
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    learn: {
+      targetRole: profile?.targetRole || '',
+      nextRecommendedTopic: '',
+      currentStrengths: [],
+      skillGaps: [],
+      aiResources: [],
+      resources: SAMPLE_LEARNING_RESOURCES,
+      completedIds: [],
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    build: {
+      targetRole: profile?.targetRole || '',
+      projects: [],
+      aiIdeas: [],
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    opportunities: {
+      items: SAMPLE_CURATED_OPPORTUNITIES,
+      statusById: {},
+    },
+    identity: {
+      resumeText: '',
+      achievements: [],
+      summaryData: null,
+      lastAnalysis: null,
+      cacheKey: '',
+      lastUpdated: null,
+    },
+    jobs: {
+      listings: SAMPLE_CURATED_JOBS.map((job) => ({ ...job, status: 'Saved' })),
+      interviewPrep: null,
+      cacheKey: '',
+    },
+    agent: {
+      messages: [],
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
