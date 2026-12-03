@@ -72,6 +72,21 @@ export function validateDateInput(rawDate, { required = false } = {}) {
   return { valid: true, value: trimmed, error: '' };
 }
 
+export function formatPostedDate(isoDate) {
+  if (!isoDate) return 'Not specified';
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return 'Not specified';
+  const diffDays = Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return 'Today';
+  if (diffDays === 1) return '1 day ago';
+  if (diffDays < 30) return `${diffDays} days ago`;
+  return d.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export async function copyTextToClipboard(text) {
   if (!text) return false;
   try {
@@ -262,28 +277,36 @@ export function validateImportedCareerState(rawText) {
   const sanitizeJobListings = (arr) =>
     Array.isArray(arr)
       ? arr
-          .filter((j) => j && typeof j === 'object' && cleanStr(j.role, 160))
+          .filter(
+            (j) =>
+              j &&
+              typeof j === 'object' &&
+              cleanStr(j.role, 160) &&
+              !j.isSample &&
+              !String(j.company || '').includes('(Sample)')
+          )
           .slice(0, 100)
           .map((j, idx) => {
             const urlCheck = validateHttpUrl(j.url || '');
             const dateCheck = validateDateInput(j.deadline || '');
-            const isSample = Boolean(j.isSample);
             return {
               id: cleanStr(j.id, 80) || `job-${Date.now()}-${idx}`,
+              externalId: cleanStr(j.externalId, 100),
               company: cleanStr(j.company, 140),
               role: cleanStr(j.role, 160),
               location: cleanStr(j.location, 100),
+              workMode: cleanStr(j.workMode, 30),
               type: cleanStr(j.type, 40) || 'Internship',
               url: urlCheck.valid ? urlCheck.value : '',
               deadline: dateCheck.valid ? dateCheck.value : cleanStr(j.deadline, 60),
               notes: cleanStr(j.notes, 1000),
-              requiredSkills: cleanStrArray(j.requiredSkills, 15, 50),
-              matchHint: cleanStr(j.matchHint, 200),
+              sourceName: cleanStr(j.sourceName, 80),
               status: VALID_JOB_STATUSES.has(j.status) ? j.status : 'Saved',
-              isSample,
+              isSample: false,
+              isExternal: Boolean(j.isExternal),
             };
           })
-      : null;
+      : [];
 
   const importedCustomOpps = sanitizeCustomOpportunities(
     candidate.opportunities?.customItems || []

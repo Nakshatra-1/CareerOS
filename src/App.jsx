@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { CareerProvider, useCareer } from './context/CareerContext';
+import { CareerProvider } from './context/CareerContext';
 import { AppShell } from './components/layout/AppShell';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -13,14 +13,9 @@ import { JobsPage } from './pages/JobsPage';
 import { AgentPage } from './pages/AgentPage';
 
 function AppRoutes() {
-  const { isOnboarded } = useCareer();
-
-  if (!isOnboarded) {
-    return <OnboardingPage />;
-  }
-
   return (
     <Routes>
+      <Route path="/onboarding" element={<OnboardingPage />} />
       <Route element={<AppShell />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<DashboardPage />} />

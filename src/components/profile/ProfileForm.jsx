@@ -70,7 +70,7 @@ export function ProfileForm({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+          className="rounded-xl border border-[#D96B52]/40 bg-[#3A1F1A] px-4 py-2.5 text-sm text-[#F1A391]"
         >
           {error}
         </div>
@@ -80,7 +80,7 @@ export function ProfileForm({
         <div>
           <label
             htmlFor={`${idPrefix}-name`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Full Name *
           </label>
@@ -90,14 +90,14 @@ export function ProfileForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Priya Nair"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor={`${idPrefix}-college`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             College / University *
           </label>
@@ -107,7 +107,7 @@ export function ProfileForm({
             value={college}
             onChange={(e) => setCollege(e.target.value)}
             placeholder="e.g., State Institute of Technology"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
       </div>
@@ -116,7 +116,7 @@ export function ProfileForm({
         <div>
           <label
             htmlFor={`${idPrefix}-degree`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Degree / Branch *
           </label>
@@ -126,14 +126,14 @@ export function ProfileForm({
             value={degreeBranch}
             onChange={(e) => setDegreeBranch(e.target.value)}
             placeholder="e.g., BTech CSE"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor={`${idPrefix}-year`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Academic Year
           </label>
@@ -141,7 +141,7 @@ export function ProfileForm({
             id={`${idPrefix}-year`}
             value={academicYear}
             onChange={(e) => setAcademicYear(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           >
             {ACADEMIC_YEARS.map((year) => (
               <option key={year} value={year}>
@@ -154,7 +154,7 @@ export function ProfileForm({
         <div>
           <label
             htmlFor={`${idPrefix}-grad`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Graduation Year
           </label>
@@ -164,7 +164,7 @@ export function ProfileForm({
             value={graduationYear}
             onChange={(e) => setGraduationYear(e.target.value)}
             placeholder="e.g., 2027"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
       </div>
@@ -173,7 +173,7 @@ export function ProfileForm({
         <div>
           <label
             htmlFor={`${idPrefix}-interests`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Interests (comma-separated)
           </label>
@@ -183,14 +183,14 @@ export function ProfileForm({
             value={interestsText}
             onChange={(e) => setInterestsText(e.target.value)}
             placeholder="e.g., AI Products, Web Dev, Cloud"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor={`${idPrefix}-skills`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Existing Skills (comma-separated)
           </label>
@@ -200,7 +200,7 @@ export function ProfileForm({
             value={skillsText}
             onChange={(e) => setSkillsText(e.target.value)}
             placeholder="e.g., Python, React, SQL, Git"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
       </div>
@@ -209,7 +209,7 @@ export function ProfileForm({
         <div className="sm:col-span-2">
           <label
             htmlFor={`${idPrefix}-goals`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Career Goals *
           </label>
@@ -219,14 +219,14 @@ export function ProfileForm({
             value={careerGoals}
             onChange={(e) => setCareerGoals(e.target.value)}
             placeholder="What roles, internships, or skills are you aiming for?"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor={`${idPrefix}-hours`}
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Weekly Hours
           </label>
@@ -237,9 +237,9 @@ export function ProfileForm({
             max={60}
             value={weeklyHours}
             onChange={(e) => setWeeklyHours(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
-          <p className="mt-1 text-xs text-slate-500">Study hours/week.</p>
+          <p className="mt-1 text-xs text-[#8C7D6E]">Study hours/week.</p>
         </div>
       </div>
 
@@ -248,14 +248,14 @@ export function ProfileForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="rounded-xl border border-[#F1E5D5]/15 bg-[#171411] px-4 py-2 text-sm font-medium text-[#B6A695] transition hover:bg-[#30231C] hover:text-[#F1E5D5]"
           >
             Cancel
           </button>
         )}
         <button
           type="submit"
-          className="rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800"
+          className="rounded-xl bg-[#B85C38] px-5 py-2 text-sm font-semibold text-[#FFF8F0] shadow-xs transition hover:bg-[#C96A44]"
         >
           {submitLabel}
         </button>

@@ -16,6 +16,11 @@ import {
   ROLE_FIT_SCHEMA,
   SUMMARY_SCHEMA,
 } from '../services/groqSchemas.js';
+import {
+  fetchGreenhouseJobDetail,
+  getJobProviderConfigSummary,
+  searchLiveJobs,
+} from '../services/jobsService.js';
 
 const router = express.Router();
 
@@ -554,5 +559,82 @@ export async function handleAgentRequest(req, res) {
 }
 
 router.post('/agent', handleAgentRequest);
+
+// Real Internships & Jobs Discovery Routes (mounted under /api/ai/jobs)
+router.get('/jobs/sources', (_req, res) => {
+  return res.json({
+    ok: true,
+    sources: getJobProviderConfigSummary(),
+  });
+});
+
+router.get('/jobs', async (req, res) => {
+  try {
+    const q = sanitizeString(req.query?.q, 120);
+    const location = sanitizeString(req.query?.location, 80);
+    const workMode = sanitizeString(req.query?.workMode, 30) || 'all';
+    const employmentType = sanitizeString(req.query?.employmentType, 30) || 'all';
+    const level = sanitizeString(req.query?.level, 30) || 'all';
+    const domain = sanitizeString(req.query?.domain, 60) || 'all';
+    const source = sanitizeString(req.query?.source, 30) || 'all';
+    const sort = sanitizeString(req.query?.sort, 20) || 'relevant';
+    const targetRole = sanitizeString(req.query?.targetRole, 120);
+    const skills = sanitizeString(req.query?.skills, 400)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 15);
+    const page = Number(req.query?.page) || 1;
+    const limit = Number(req.query?.limit) || 18;
+
+    const data = await searchLiveJobs({
+      q,
+      location,
+      workMode,
+      employmentType,
+      level,
+      domain,
+      source,
+      sort,
+      page,
+      limit,
+      skills,
+      targetRole,
+    });
+
+    return res.json({ ok: true, data });
+  } catch (error) {
+    return handleRouteError(res, error);
+  }
+});
+
+router.get('/jobs/detail', async (req, res) => {
+  try {
+    const provider = sanitizeString(req.query?.provider, 30);
+    const board = sanitizeString(req.query?.board, 60);
+    const id = sanitizeString(req.query?.id, 60);
+
+    if (provider !== 'greenhouse' || !board || !id) {
+      throw new AiServiceError(
+        400,
+        'INVALID_JOB_LOOKUP',
+        'Valid provider, board, and job id are required.'
+      );
+    }
+
+    const detail = await fetchGreenhouseJobDetail(board, id);
+    if (!detail) {
+      throw new AiServiceError(
+        400,
+        'UNSUPPORTED_BOARD',
+        'The requested job board is not supported.'
+      );
+    }
+
+    return res.json({ ok: true, data: detail });
+  } catch (error) {
+    return handleRouteError(res, error);
+  }
+});
 
 export default router;
