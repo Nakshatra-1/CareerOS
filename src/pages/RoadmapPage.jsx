@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -32,6 +32,12 @@ export function RoadmapPage() {
   const [expandedMilestoneId, setExpandedMilestoneId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const modeKey = careerOSState?.mode || 'personal';
+  useEffect(() => {
+    setRoleInput(activeCareer || '');
+    setError(null);
+  }, [modeKey, activeCareer]);
 
   const roadmap = careerOSState?.roadmap || {};
   const phases = roadmap.phases || [];

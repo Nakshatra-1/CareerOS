@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Info } from 'lucide-react';
+import { AlertTriangle, Info, RefreshCw } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { ProfileModal } from '../profile/ProfileModal';
+import { BackupModal } from '../profile/BackupModal';
 import { useCareer } from '../../context/CareerContext';
+import { fetchBackendHealth } from '../../services/apiClient';
 
 export function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -12,8 +14,33 @@ export function AppShell() {
     open: false,
     mode: 'edit',
   });
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [aiHealth, setAiHealth] = useState({
+    status: 'checking',
+    aiConfigured: false,
+  });
+  const [healthBannerDismissed, setHealthBannerDismissed] = useState(false);
+
   const { isDemoMode, hasSavedPersonalProfile, resumePersonalProfile, resetDemoData } =
     useCareer();
+
+  const checkHealth = useCallback(async () => {
+    setAiHealth((prev) => ({ ...prev, status: 'checking' }));
+    try {
+      const data = await fetchBackendHealth();
+      if (data?.ok && data?.aiConfigured) {
+        setAiHealth({ status: 'ready', aiConfigured: true });
+      } else {
+        setAiHealth({ status: 'unconfigured', aiConfigured: false });
+      }
+    } catch {
+      setAiHealth({ status: 'offline', aiConfigured: false });
+    }
+  }, []);
+
+  useEffect(() => {
+    checkHealth();
+  }, [checkHealth]);
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
@@ -31,7 +58,42 @@ export function AppShell() {
           onCreatePersonalProfile={() =>
             setProfileModalState({ open: true, mode: 'create' })
           }
+          onOpenBackupModal={() => setBackupModalOpen(true)}
+          aiHealth={aiHealth}
         />
+
+        {(aiHealth.status === 'offline' || aiHealth.status === 'unconfigured') &&
+          !healthBannerDismissed && (
+            <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800 sm:px-6 print:hidden">
+              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" />
+                  <span>
+                    {aiHealth.status === 'offline'
+                      ? 'Backend AI server is currently unreachable. Local profile tracking, projects, opportunities, and applications still work.'
+                      : 'AI features are unavailable because GROQ_API_KEY is not configured on the server. Local tracking features remain active.'}
+                  </span>
+                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={checkHealth}
+                    className="inline-flex items-center gap-1 font-semibold text-red-800 underline-offset-2 hover:underline"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Retry
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHealthBannerDismissed(true)}
+                    className="font-semibold text-red-700 underline-offset-2 hover:underline"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
         {isDemoMode && (
           <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800 sm:px-6 print:hidden">
@@ -85,6 +147,11 @@ export function AppShell() {
         isOpen={profileModalState.open}
         mode={profileModalState.mode}
         onClose={() => setProfileModalState({ open: false, mode: 'edit' })}
+      />
+
+      <BackupModal
+        isOpen={backupModalOpen}
+        onClose={() => setBackupModalOpen(false)}
       />
     </div>
   );

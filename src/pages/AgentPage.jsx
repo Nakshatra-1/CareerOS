@@ -127,8 +127,17 @@ export function AgentPage() {
           <strong>
             {careerStateSummary?.completedMilestones}/{careerStateSummary?.totalMilestones}
           </strong>{' '}
-          • Projects: <strong>{careerStateSummary?.projects?.length || 0}</strong> •
-          Saved Opps: <strong>{careerStateSummary?.savedOpportunities || 0}</strong>
+          • Skills: <strong>{careerStateSummary?.completedSkills?.length || 0}</strong>{' '}
+          ({careerStateSummary?.skillGaps?.length || 0} gaps) • Projects:{' '}
+          <strong>{careerStateSummary?.projects?.length || 0}</strong> • Saved Opps:{' '}
+          <strong>{careerStateSummary?.savedOpportunities || 0}</strong> • Active Jobs:{' '}
+          <strong>{careerStateSummary?.trackedApplications?.length || 0}</strong>
+          {careerStateSummary?.resumeScore != null && (
+            <>
+              {' '}
+              • Resume: <strong>{careerStateSummary.resumeScore}/100</strong>
+            </>
+          )}
         </p>
 
         <div className="mt-3 flex flex-wrap gap-2">

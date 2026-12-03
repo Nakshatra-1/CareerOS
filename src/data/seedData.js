@@ -178,6 +178,7 @@ export const SAMPLE_CURATED_OPPORTUNITIES = [
   {
     id: 'opp-1',
     title: 'Major League Hacking (MLH) Student Hackathons',
+    organization: 'Major League Hacking',
     category: 'Hackathon',
     deadline: 'Sample Entry • Seasonal',
     eligibility: 'College & university students worldwide',
@@ -186,10 +187,12 @@ export const SAMPLE_CURATED_OPPORTUNITIES = [
     summary:
       'Weekend student hackathons for shipping team projects, learning APIs, and meeting mentors.',
     tags: ['Hackathon', 'Teamwork', 'Portfolio'],
+    isSample: true,
   },
   {
     id: 'opp-2',
     title: 'Google Summer of Code (GSoC)',
+    organization: 'Google Open Source',
     category: 'Student Programme',
     deadline: 'Sample Entry • Annual Spring',
     eligibility: 'University students & open-source beginners (18+)',
@@ -198,10 +201,12 @@ export const SAMPLE_CURATED_OPPORTUNITIES = [
     summary:
       'Global mentored open-source coding programme connecting students with established orgs.',
     tags: ['Open Source', 'Mentorship'],
+    isSample: true,
   },
   {
     id: 'opp-3',
     title: 'Devpost Student Hackathons & Challenges',
+    organization: 'Devpost',
     category: 'Competition',
     deadline: 'Sample Entry • Rolling',
     eligibility: 'Open to students & early-career builders',
@@ -210,10 +215,12 @@ export const SAMPLE_CURATED_OPPORTUNITIES = [
     summary:
       'Curated directory of AI, web, and cloud buildathons with judged demos and prizes.',
     tags: ['AI', 'Web', 'Demos'],
+    isSample: true,
   },
   {
     id: 'opp-4',
     title: 'GitHub Campus & Student Developer Pack',
+    organization: 'GitHub Education',
     category: 'Scholarship',
     deadline: 'Sample Entry • Year-Round',
     eligibility: 'Verified enrolled students with school email/ID',
@@ -222,10 +229,12 @@ export const SAMPLE_CURATED_OPPORTUNITIES = [
     summary:
       'Free cloud credits, developer tools, domains, and learning workshops for college students.',
     tags: ['Student Perks', 'Cloud', 'Tools'],
+    isSample: true,
   },
   {
     id: 'opp-5',
     title: 'Campus Systems & Cloud Architecture Workshop',
+    organization: 'Google Cloud Learn (Sample)',
     category: 'Workshop',
     deadline: 'Sample Entry • Monthly',
     eligibility: '1st–4th year engineering & CS students',
@@ -234,6 +243,7 @@ export const SAMPLE_CURATED_OPPORTUNITIES = [
     summary:
       'Hands-on beginner workshop covering containers, API security, and deploying web apps.',
     tags: ['Cloud', 'Containers'],
+    isSample: true,
   },
 ];
 
@@ -247,6 +257,7 @@ export const SAMPLE_CURATED_JOBS = [
     requiredSkills: ['React', 'JavaScript', 'REST APIs'],
     matchHint: 'Matches React & JavaScript skills',
     status: 'Applied',
+    isSample: true,
   },
   {
     id: 'job-2',
@@ -257,6 +268,7 @@ export const SAMPLE_CURATED_JOBS = [
     requiredSkills: ['Python', 'Node.js', 'SQL'],
     matchHint: 'Matches Python & Web App interests',
     status: 'Saved',
+    isSample: true,
   },
   {
     id: 'job-3',
@@ -267,6 +279,7 @@ export const SAMPLE_CURATED_JOBS = [
     requiredSkills: ['React', 'SQL', 'Product Design'],
     matchHint: 'Matches SQL & Product Design interests',
     status: 'Saved',
+    isSample: true,
   },
   {
     id: 'job-4',
@@ -277,6 +290,7 @@ export const SAMPLE_CURATED_JOBS = [
     requiredSkills: ['Node.js', 'Docker', 'Git'],
     matchHint: 'Builds backend & deployment readiness',
     status: 'Saved',
+    isSample: true,
   },
 ];
 
@@ -381,10 +395,12 @@ export function createDemoState() {
     },
     opportunities: {
       items: SAMPLE_CURATED_OPPORTUNITIES,
+      customItems: [],
       statusById: {
         'opp-1': 'Saved',
         'opp-2': 'Applied',
       },
+      pitchesById: {},
     },
     identity: {
       resumeText: DEMO_RESUME_TEXT,
@@ -393,6 +409,7 @@ export function createDemoState() {
         'Top-10 finalist at Intra-College Hackathon 2025',
       ],
       summaryData: null,
+      summaryCacheKey: '',
       lastAnalysis: null,
       cacheKey: '',
       lastUpdated: null,
@@ -400,6 +417,7 @@ export function createDemoState() {
     jobs: {
       listings: SAMPLE_CURATED_JOBS,
       interviewPrep: null,
+      roleFitsById: {},
       cacheKey: '',
     },
     agent: {
@@ -451,12 +469,15 @@ export function createPersonalState(profile) {
     },
     opportunities: {
       items: SAMPLE_CURATED_OPPORTUNITIES,
+      customItems: [],
       statusById: {},
+      pitchesById: {},
     },
     identity: {
       resumeText: '',
       achievements: [],
       summaryData: null,
+      summaryCacheKey: '',
       lastAnalysis: null,
       cacheKey: '',
       lastUpdated: null,
@@ -464,6 +485,7 @@ export function createPersonalState(profile) {
     jobs: {
       listings: SAMPLE_CURATED_JOBS.map((job) => ({ ...job, status: 'Saved' })),
       interviewPrep: null,
+      roleFitsById: {},
       cacheKey: '',
     },
     agent: {

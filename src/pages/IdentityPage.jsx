@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   FileText,
   Linkedin,
   Plus,
@@ -18,6 +21,10 @@ import {
   LoadingState,
 } from '../components/shared/StateFeedback';
 import { buildProfileCacheKey, postAiEndpoint } from '../services/apiClient';
+import {
+  copyTextToClipboard,
+  formatResumeBuilderText,
+} from '../utils/careerUtils';
 
 export function IdentityPage() {
   const {
@@ -36,8 +43,10 @@ export function IdentityPage() {
   const analysis = careerOSState?.identity?.lastAnalysis || null;
   const savedCacheKey = careerOSState?.identity?.cacheKey || '';
   const summaryData = careerOSState?.identity?.summaryData || null;
+  const savedSummaryCacheKey = careerOSState?.identity?.summaryCacheKey || '';
   const achievements = careerOSState?.identity?.achievements || [];
   const projects = careerOSState?.build?.projects || [];
+  const modeKey = careerOSState?.mode || 'personal';
 
   const [activeTab, setActiveTab] = useState('builder');
   const [draft, setDraft] = useState(savedResumeText);
@@ -46,6 +55,17 @@ export function IdentityPage() {
   const [loading, setLoading] = useState(false);
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [copiedId, setCopiedId] = useState('');
+
+  // Sync local form state when switching between Personal and Demo profiles or updating target career
+  useEffect(() => {
+    setDraft(savedResumeText);
+    setError(null);
+  }, [modeKey, savedResumeText]);
+
+  useEffect(() => {
+    setTargetRoleOverride(activeCareer || '');
+  }, [modeKey, activeCareer]);
 
   const effectiveTarget =
     targetRoleOverride.trim() || activeCareer || profile.careerGoals;
@@ -54,6 +74,44 @@ export function IdentityPage() {
     `resume:${effectiveTarget}:${draft.trim()}`
   );
   const isCacheFresh = Boolean(analysis && savedCacheKey === currentCacheKey);
+
+  const projectFingerprint = projects
+    .map((p) => `${p.title}:${p.status}:${p.highlight || ''}`)
+    .join('|');
+  const summaryCacheKey = buildProfileCacheKey(
+    profile,
+    `summary:${effectiveTarget}:${completedSkills.join(',')}:${projectFingerprint}`
+  );
+  const isSummaryCacheFresh = Boolean(
+    summaryData && savedSummaryCacheKey === summaryCacheKey
+  );
+
+  const handleCopy = async (id, text) => {
+    if (!text) return;
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopiedId(id);
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? '' : prev));
+      }, 2000);
+    }
+  };
+
+  const handleTransferToAnalyzer = () => {
+    const generatedText = formatResumeBuilderText({
+      profile,
+      targetRole: effectiveTarget,
+      summaryData,
+      completedSkills,
+      projects,
+      achievements,
+    });
+    if (!generatedText) return;
+    setDraft(generatedText);
+    setResumeText(generatedText);
+    setError(null);
+    setActiveTab('analyzer');
+  };
 
   const handleAnalyze = async (forceRefresh = false) => {
     const trimmed = draft.trim();
@@ -82,17 +140,19 @@ export function IdentityPage() {
     }
   };
 
-  const handleGenerateSummary = async () => {
+  const handleGenerateSummary = async (forceRefresh = false) => {
+    if (!forceRefresh && isSummaryCacheFresh) return;
     setSummaryLoading(true);
     setError(null);
     try {
       const result = await postAiEndpoint('/api/ai/summary', {
         profile,
         projects,
+        completedSkills,
         targetRole: effectiveTarget,
-        forceRefresh: Boolean(summaryData),
+        forceRefresh,
       });
-      setSummaryResult(result.data);
+      setSummaryResult(result.data, summaryCacheKey);
     } catch (err) {
       setError(err.message || 'Unable to generate professional summary.');
     } finally {
@@ -110,14 +170,24 @@ export function IdentityPage() {
   const getPrimaryAction = () => {
     if (activeTab === 'builder') {
       return (
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-teal-800"
-        >
-          <Printer className="h-3.5 w-3.5" />
-          Print / Save PDF
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleTransferToAnalyzer}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-700 transition hover:bg-teal-100"
+          >
+            Send to Resume Analyzer
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-teal-800"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Print / Save PDF
+          </button>
+        </div>
       );
     }
     if (activeTab === 'analyzer') {
@@ -145,7 +215,7 @@ export function IdentityPage() {
     return (
       <button
         type="button"
-        onClick={handleGenerateSummary}
+        onClick={() => handleGenerateSummary(Boolean(summaryData))}
         disabled={summaryLoading}
         className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
       >
@@ -154,6 +224,11 @@ export function IdentityPage() {
       </button>
     );
   };
+
+  const linkedinHeadline =
+    summaryData?.headline || analysis?.linkedinGuidance?.headline || '';
+  const linkedinAbout =
+    summaryData?.linkedinAbout || analysis?.linkedinGuidance?.aboutSummary || '';
 
   return (
     <div className="space-y-6">
@@ -209,7 +284,11 @@ export function IdentityPage() {
         <ErrorState
           title="Could not process identity request"
           message={error}
-          onRetry={activeTab === 'linkedin' ? handleGenerateSummary : () => handleAnalyze(true)}
+          onRetry={
+            activeTab === 'linkedin'
+              ? () => handleGenerateSummary(true)
+              : () => handleAnalyze(true)
+          }
         />
       )}
 
@@ -271,6 +350,11 @@ export function IdentityPage() {
                       <p className="mt-0.5 text-xs text-slate-600">
                         {project.description}
                       </p>
+                      {project.highlight && (
+                        <p className="mt-0.5 text-xs font-medium text-teal-700">
+                          Impact: {project.highlight}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -350,12 +434,23 @@ export function IdentityPage() {
       {activeTab === 'analyzer' && (
         <div className="grid gap-6 lg:grid-cols-12">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-6">
-            <h2 className="text-base font-bold text-slate-900">
-              Paste Resume Text
-            </h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Evaluate ATS readiness, strengths, gaps, and bullet phrasing.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Paste Resume Text
+                </h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  Evaluate ATS readiness, strengths, gaps, and bullet phrasing.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleTransferToAnalyzer}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                Load from Resume Builder
+              </button>
+            </div>
 
             <div className="mt-4">
               <label
@@ -404,7 +499,7 @@ export function IdentityPage() {
               <EmptyState
                 icon={FileText}
                 title="Ready to analyze your resume"
-                description="Paste your resume text on the left and click Analyze Resume in the header."
+                description="Paste your resume text on the left (or load from Resume Builder) and click Analyze Resume in the header."
               />
             )}
 
@@ -463,12 +558,37 @@ export function IdentityPage() {
                           key={idx}
                           className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
                         >
-                          <p className="text-slate-500">
-                            <strong>Before:</strong> {bullet.original}
-                          </p>
-                          <p className="mt-1 font-semibold text-emerald-800">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-slate-500">
+                              <strong>Before:</strong> {bullet.original}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(`bullet-${idx}`, bullet.improved)}
+                              aria-label={`Copy improved bullet ${idx + 1}`}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                            >
+                              {copiedId === `bullet-${idx}` ? (
+                                <>
+                                  <Check className="h-3 w-3 text-emerald-700" />
+                                  Copied
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3" />
+                                  Copy
+                                </>
+                              )}
+                            </button>
+                          </div>
+                          <p className="mt-1.5 font-semibold text-emerald-800">
                             <strong>Improved:</strong> {bullet.improved}
                           </p>
+                          {bullet.reason && (
+                            <p className="mt-1 text-slate-600">
+                              <strong>Why this works:</strong> {bullet.reason}
+                            </p>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -495,7 +615,7 @@ export function IdentityPage() {
               action={
                 <button
                   type="button"
-                  onClick={handleGenerateSummary}
+                  onClick={() => handleGenerateSummary(false)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
@@ -513,13 +633,51 @@ export function IdentityPage() {
                 </h3>
                 <div className="mt-3 space-y-3 text-xs text-slate-700">
                   <div className="rounded-xl bg-slate-50 p-3">
-                    <strong>Headline:</strong>{' '}
-                    {summaryData?.headline || analysis?.linkedinGuidance?.headline}
+                    <div className="flex items-center justify-between gap-2">
+                      <strong>Headline</strong>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy('linkedin-headline', linkedinHeadline)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        {copiedId === 'linkedin-headline' ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-700" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="mt-1">{linkedinHeadline}</p>
                   </div>
+
                   <div className="rounded-xl bg-slate-50 p-3">
-                    <strong>About Section:</strong>{' '}
-                    {summaryData?.linkedinAbout ||
-                      analysis?.linkedinGuidance?.aboutSummary}
+                    <div className="flex items-center justify-between gap-2">
+                      <strong>About Section</strong>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy('linkedin-about', linkedinAbout)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        {copiedId === 'linkedin-about' ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-700" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="mt-1 whitespace-pre-wrap">{linkedinAbout}</p>
                   </div>
                 </div>
               </div>
@@ -529,9 +687,31 @@ export function IdentityPage() {
                   Resume Summary &amp; Keywords
                 </h3>
                 {summaryData?.resumeSummary && (
-                  <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
-                    {summaryData.resumeSummary}
-                  </p>
+                  <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong>Resume Summary</strong>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopy('resume-summary', summaryData.resumeSummary)
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        {copiedId === 'resume-summary' ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-700" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="mt-1">{summaryData.resumeSummary}</p>
+                  </div>
                 )}
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {(

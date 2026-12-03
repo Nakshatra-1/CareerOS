@@ -62,6 +62,7 @@ export function ProfileModal({ isOpen, mode = 'edit', onClose }) {
 
         <div className="mt-5">
           <ProfileForm
+            key={`${mode}-${isDemoMode ? 'demo' : 'personal'}-${profile?.name || ''}`}
             idPrefix={isCreatingNew ? 'modal-create' : 'modal-edit'}
             initialProfile={isCreatingNew ? EMPTY_PROFILE : profile}
             submitLabel={isCreatingNew ? 'Save My Profile' : 'Save Changes'}

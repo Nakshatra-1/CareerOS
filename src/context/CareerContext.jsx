@@ -2,6 +2,9 @@ import { createContext, useContext, useMemo, useState } from 'react';
 import {
   createDemoState,
   createPersonalState,
+  SAMPLE_CURATED_JOBS,
+  SAMPLE_CURATED_OPPORTUNITIES,
+  SAMPLE_LEARNING_RESOURCES,
 } from '../data/seedData';
 import {
   loadActiveMode,
@@ -13,6 +16,9 @@ import {
 } from '../services/storageService';
 
 const CareerContext = createContext(null);
+
+const SAMPLE_OPP_IDS = new Set(SAMPLE_CURATED_OPPORTUNITIES.map((item) => item.id));
+const SAMPLE_JOB_IDS = new Set(SAMPLE_CURATED_JOBS.map((item) => item.id));
 
 function normalizeStateShape(state) {
   if (!state) return null;
@@ -26,11 +32,29 @@ function normalizeStateShape(state) {
     });
   }
 
+  // Separate custom opportunities if older state stored everything in items
+  const existingItems = state.opportunities?.items || [];
+  const legacyCustomItems = existingItems
+    .filter((item) => item && !SAMPLE_OPP_IDS.has(item.id) && !item.isSample)
+    .map((item) => ({ ...item, isSample: false }));
+  const customItems = Array.isArray(state.opportunities?.customItems)
+    ? state.opportunities.customItems.map((item) => ({ ...item, isSample: false }))
+    : legacyCustomItems;
+
   return {
     ...state,
+    learn: {
+      ...state.learn,
+      resources:
+        state.learn?.resources?.length > 0
+          ? state.learn.resources
+          : SAMPLE_LEARNING_RESOURCES,
+    },
     opportunities: {
-      ...state.opportunities,
+      items: SAMPLE_CURATED_OPPORTUNITIES,
+      customItems,
       statusById: statusById || {},
+      pitchesById: state.opportunities?.pitchesById || {},
     },
     build: {
       ...state.build,
@@ -39,12 +63,25 @@ function normalizeStateShape(state) {
         status: p.status === 'Shipped' ? 'Completed' : p.status || 'Idea',
       })),
     },
+    identity: {
+      ...state.identity,
+      summaryCacheKey: state.identity?.summaryCacheKey || '',
+    },
     jobs: {
       ...state.jobs,
-      listings: (state.jobs?.listings || []).map((j) => ({
+      listings: (
+        state.jobs?.listings?.length > 0
+          ? state.jobs.listings
+          : SAMPLE_CURATED_JOBS.map((job) => ({ ...job, status: 'Saved' }))
+      ).map((j) => ({
         ...j,
+        isSample:
+          typeof j.isSample === 'boolean'
+            ? j.isSample
+            : SAMPLE_JOB_IDS.has(j.id) || String(j.company || '').includes('(Sample)'),
         status: j.status === 'Interview' ? 'Interviewing' : j.status || 'Saved',
       })),
+      roleFitsById: state.jobs?.roleFitsById || {},
     },
   };
 }
@@ -303,6 +340,27 @@ export function CareerProvider({ children }) {
     }));
   };
 
+  const updatePortfolioProject = (projectId, updatedFields) => {
+    updateActiveState((prev) => ({
+      ...prev,
+      build: {
+        ...prev.build,
+        projects: (prev.build?.projects || []).map((project) =>
+          project.id === projectId
+            ? {
+                ...project,
+                title: updatedFields.title ?? project.title,
+                description: updatedFields.description ?? project.description,
+                techStack: updatedFields.techStack ?? project.techStack,
+                highlight: updatedFields.highlight ?? project.highlight,
+                status: updatedFields.status ?? project.status,
+              }
+            : project
+        ),
+      },
+    }));
+  };
+
   // Block 5: Opportunities
   const setOpportunityStatus = (opportunityId, nextStatus) => {
     updateActiveState((prev) => {
@@ -320,6 +378,112 @@ export function CareerProvider({ children }) {
         },
       };
     });
+  };
+
+  const addCustomOpportunity = (oppData) => {
+    const newId = oppData.id || `custom-opp-${Date.now()}`;
+    updateActiveState((prev) => {
+      const existing = prev.opportunities?.customItems || [];
+      const newItem = {
+        id: newId,
+        title: oppData.title,
+        organization: oppData.organization || '',
+        category: oppData.category || 'Hackathon',
+        deadline: oppData.deadline || '',
+        description: oppData.description || '',
+        summary: oppData.description || '',
+        url: oppData.url || '',
+        isSample: false,
+      };
+      const statusById = { ...(prev.opportunities?.statusById || {}) };
+      if (oppData.status && oppData.status !== 'None') {
+        statusById[newId] = oppData.status;
+      }
+      return {
+        ...prev,
+        opportunities: {
+          ...prev.opportunities,
+          customItems: [newItem, ...existing],
+          statusById,
+        },
+      };
+    });
+    return newId;
+  };
+
+  const updateCustomOpportunity = (oppId, oppData) => {
+    updateActiveState((prev) => {
+      const statusById = { ...(prev.opportunities?.statusById || {}) };
+      if (oppData.status === 'None') {
+        delete statusById[oppId];
+      } else if (oppData.status) {
+        statusById[oppId] = oppData.status;
+      }
+
+      const pitchesById = { ...(prev.opportunities?.pitchesById || {}) };
+      delete pitchesById[oppId];
+
+      return {
+        ...prev,
+        opportunities: {
+          ...prev.opportunities,
+          customItems: (prev.opportunities?.customItems || []).map((item) =>
+            item.id === oppId
+              ? {
+                  ...item,
+                  title: oppData.title ?? item.title,
+                  organization: oppData.organization ?? item.organization,
+                  category: oppData.category ?? item.category,
+                  deadline: oppData.deadline ?? item.deadline,
+                  description: oppData.description ?? item.description,
+                  summary: oppData.description ?? item.summary,
+                  url: oppData.url ?? item.url,
+                }
+              : item
+          ),
+          statusById,
+          pitchesById,
+        },
+      };
+    });
+  };
+
+  const deleteCustomOpportunity = (oppId) => {
+    updateActiveState((prev) => {
+      const statusById = { ...(prev.opportunities?.statusById || {}) };
+      delete statusById[oppId];
+      const pitchesById = { ...(prev.opportunities?.pitchesById || {}) };
+      delete pitchesById[oppId];
+
+      return {
+        ...prev,
+        opportunities: {
+          ...prev.opportunities,
+          customItems: (prev.opportunities?.customItems || []).filter(
+            (item) => item.id !== oppId
+          ),
+          statusById,
+          pitchesById,
+        },
+      };
+    });
+  };
+
+  const setOpportunityPitchResult = (oppId, pitchData, cacheKey) => {
+    updateActiveState((prev) => ({
+      ...prev,
+      opportunities: {
+        ...prev.opportunities,
+        pitchesById: {
+          ...(prev.opportunities?.pitchesById || {}),
+          [oppId]: {
+            data: pitchData,
+            cacheKey,
+            lastUpdated: new Date().toISOString(),
+          },
+        },
+      },
+    }));
   };
 
   // Block 6: Professional Identity
@@ -346,12 +510,13 @@ export function CareerProvider({ children }) {
     }));
   };
 
-  const setSummaryResult = (summaryData) => {
+  const setSummaryResult = (summaryData, summaryCacheKey = '') => {
     updateActiveState((prev) => ({
       ...prev,
       identity: {
         ...prev.identity,
         summaryData,
+        summaryCacheKey,
       },
     }));
   };
@@ -396,6 +561,79 @@ export function CareerProvider({ children }) {
     });
   };
 
+  const addCustomJob = (jobData) => {
+    const newId = jobData.id || `custom-job-${Date.now()}`;
+    updateActiveState((prev) => {
+      const existing = prev.jobs?.listings || [];
+      const newJob = {
+        id: newId,
+        company: jobData.company,
+        role: jobData.role,
+        url: jobData.url || '',
+        location: jobData.location || 'Remote',
+        deadline: jobData.deadline || '',
+        notes: jobData.notes || '',
+        type: jobData.type || 'Internship',
+        status: jobData.status || 'Saved',
+        isSample: false,
+      };
+      return {
+        ...prev,
+        jobs: {
+          ...prev.jobs,
+          listings: [newJob, ...existing],
+        },
+      };
+    });
+    return newId;
+  };
+
+  const updateCustomJob = (jobId, jobData) => {
+    updateActiveState((prev) => {
+      const roleFitsById = { ...(prev.jobs?.roleFitsById || {}) };
+      delete roleFitsById[jobId];
+      return {
+        ...prev,
+        jobs: {
+          ...prev.jobs,
+          listings: (prev.jobs?.listings || []).map((job) =>
+            job.id === jobId && !job.isSample
+              ? {
+                  ...job,
+                  company: jobData.company ?? job.company,
+                  role: jobData.role ?? job.role,
+                  url: jobData.url ?? job.url,
+                  location: jobData.location ?? job.location,
+                  deadline: jobData.deadline ?? job.deadline,
+                  notes: jobData.notes ?? job.notes,
+                  type: jobData.type ?? job.type,
+                  status: jobData.status ?? job.status,
+                }
+              : job
+          ),
+          roleFitsById,
+        },
+      };
+    });
+  };
+
+  const deleteCustomJob = (jobId) => {
+    updateActiveState((prev) => {
+      const roleFitsById = { ...(prev.jobs?.roleFitsById || {}) };
+      delete roleFitsById[jobId];
+      return {
+        ...prev,
+        jobs: {
+          ...prev.jobs,
+          listings: (prev.jobs?.listings || []).filter(
+            (job) => job.id !== jobId || job.isSample
+          ),
+          roleFitsById,
+        },
+      };
+    });
+  };
+
   const setInterviewPrepResult = (interviewPrep, cacheKey) => {
     updateActiveState((prev) => ({
       ...prev,
@@ -405,6 +643,37 @@ export function CareerProvider({ children }) {
         cacheKey,
       },
     }));
+  };
+
+  const setRoleFitResult = (jobKey, fitData, jobDescription, cacheKey) => {
+    updateActiveState((prev) => ({
+      ...prev,
+      jobs: {
+        ...prev.jobs,
+        roleFitsById: {
+          ...(prev.jobs?.roleFitsById || {}),
+          [jobKey]: {
+            data: fitData,
+            jobDescription,
+            cacheKey,
+            lastUpdated: new Date().toISOString(),
+          },
+        },
+      },
+    }));
+  };
+
+  // JSON Export / Import for personal CareerOS backup
+  const importPersonalState = (validatedState) => {
+    const normalized = normalizeStateShape({
+      ...validatedState,
+      mode: 'personal',
+      hasOnboarded: true,
+    });
+    savePersonalState(normalized);
+    saveActiveMode('personal');
+    setPersonalState(normalized);
+    setActiveMode('personal');
   };
 
   // Block 8: AI Career Agent
@@ -478,11 +747,31 @@ export function CareerProvider({ children }) {
     const projects = careerOSState.build?.projects || [];
     const completedProjects = projects.filter((p) => p.status === 'Completed');
 
+    const allOpportunities = [
+      ...(careerOSState.opportunities?.customItems || []),
+      ...(careerOSState.opportunities?.items || []),
+    ];
     const oppMap = careerOSState.opportunities?.statusById || {};
     const oppStatuses = Object.values(oppMap);
+    const trackedOpportunities = allOpportunities
+      .filter((item) => oppMap[item.id] && oppMap[item.id] !== 'None')
+      .map((item) => ({
+        title: item.title,
+        category: item.category,
+        status: oppMap[item.id],
+      }));
 
     const jobs = careerOSState.jobs?.listings || [];
-    const activeTrackedJobs = jobs.filter((j) => j.status !== 'Rejected');
+    const activeTrackedJobs = jobs.filter(
+      (j) => j.status !== 'Saved' && j.status !== 'Rejected'
+    );
+
+    const skillGaps = (careerOSState.learn?.skillGaps || []).map((g) => ({
+      skill: g.skill,
+      priority: g.priority,
+    }));
+    const resumeGaps = careerOSState.identity?.lastAnalysis?.gaps || [];
+    const achievements = careerOSState.identity?.achievements || [];
 
     const careerStateSummary = {
       activeCareer: activeCareer || 'Not selected yet',
@@ -491,14 +780,24 @@ export function CareerProvider({ children }) {
       roadmapPercent,
       nextTask: nextMilestone?.title || null,
       completedSkills,
+      skillGaps,
+      nextRecommendedTopic: careerOSState.learn?.nextRecommendedTopic || null,
       completedResources: completedResourceIds.length,
-      projects: projects.map((p) => ({ title: p.title, status: p.status })),
+      projects: projects.map((p) => ({
+        title: p.title,
+        status: p.status,
+        highlight: p.highlight || '',
+      })),
       savedOpportunities: oppStatuses.length,
+      trackedOpportunities,
       trackedApplications: activeTrackedJobs.map((j) => ({
+        company: j.company,
         role: j.role,
         status: j.status,
       })),
       resumeScore: careerOSState.identity?.lastAnalysis?.overallScore ?? null,
+      resumeGaps,
+      achievements,
     };
 
     return {
@@ -522,11 +821,12 @@ export function CareerProvider({ children }) {
         totalTracked: oppStatuses.length,
       },
       jobStats: {
-        tracked: jobs.filter((j) => j.status !== 'Saved' && j.status !== 'Rejected')
-          .length,
+        tracked: activeTrackedJobs.length,
+        saved: jobs.filter((j) => j.status === 'Saved').length,
         applied: jobs.filter((j) => j.status === 'Applied').length,
         interviewing: jobs.filter((j) => j.status === 'Interviewing').length,
         offer: jobs.filter((j) => j.status === 'Offer').length,
+        customCount: jobs.filter((j) => !j.isSample).length,
       },
       careerStateSummary,
     };
@@ -558,16 +858,26 @@ export function CareerProvider({ children }) {
       toggleResourceComplete,
       setProjectIdeasResult,
       addPortfolioProject,
+      updatePortfolioProject,
       updateProjectStatus,
       removePortfolioProject,
       setOpportunityStatus,
+      addCustomOpportunity,
+      updateCustomOpportunity,
+      deleteCustomOpportunity,
+      setOpportunityPitchResult,
       setResumeText,
       setResumeAnalysisResult,
       setSummaryResult,
       addAchievement,
       removeAchievement,
       updateJobStatus,
+      addCustomJob,
+      updateCustomJob,
+      deleteCustomJob,
       setInterviewPrepResult,
+      setRoleFitResult,
+      importPersonalState,
       setAgentMessages,
       clearAgentMessages,
     }),

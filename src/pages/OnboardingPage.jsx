@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Compass, UserCheck, UserPlus } from 'lucide-react';
+import { ArrowRight, Compass, DatabaseBackup, UserCheck, UserPlus } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
 import { DEMO_PROFILE, EMPTY_PROFILE } from '../data/seedData';
 import { ProfileForm } from '../components/profile/ProfileForm';
+import { BackupModal } from '../components/profile/BackupModal';
 
 export function OnboardingPage() {
   const {
@@ -12,6 +14,7 @@ export function OnboardingPage() {
     resumePersonalProfile,
     startWithDemoProfile,
   } = useCareer();
+  const [backupOpen, setBackupOpen] = useState(false);
   const navigate = useNavigate();
 
   const handlePersonalSubmit = (profileData) => {
@@ -88,6 +91,7 @@ export function OnboardingPage() {
 
             <div className="mt-5">
               <ProfileForm
+                key={savedPersonalProfile?.name || 'empty-personal'}
                 idPrefix="onboarding"
                 initialProfile={savedPersonalProfile || EMPTY_PROFILE}
                 submitLabel={
@@ -163,10 +167,20 @@ export function OnboardingPage() {
               <p className="text-center text-xs text-slate-500">
                 Separate from your personal profile. Reset Demo anytime.
               </p>
+              <button
+                type="button"
+                onClick={() => setBackupOpen(true)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                <DatabaseBackup className="h-3.5 w-3.5" />
+                Restore from JSON Backup
+              </button>
             </div>
           </section>
         </div>
       </div>
+
+      <BackupModal isOpen={backupOpen} onClose={() => setBackupOpen(false)} />
     </div>
   );
 }

@@ -9,9 +9,11 @@ import {
   DISCOVER_SCHEMA,
   INTERVIEW_SCHEMA,
   LEARN_SCHEMA,
+  OPPORTUNITY_PITCH_SCHEMA,
   PROJECTS_SCHEMA,
   RESUME_SCHEMA,
   ROADMAP_SCHEMA,
+  ROLE_FIT_SCHEMA,
   SUMMARY_SCHEMA,
 } from '../services/groqSchemas.js';
 
@@ -251,6 +253,7 @@ router.post('/summary', async (req, res) => {
   try {
     const profile = validateProfile(req.body?.profile);
     const projects = Array.isArray(req.body?.projects) ? req.body.projects : [];
+    const completedSkills = sanitizeStringArray(req.body?.completedSkills, 25, 60);
     const targetRole =
       sanitizeString(req.body?.targetRole, 120) ||
       profile.targetRole ||
@@ -267,16 +270,147 @@ router.post('/summary', async (req, res) => {
 
     const result = await runStructuredCompletion({
       namespace: 'summary',
-      cachePayload: { profile, targetRole, projectLines },
+      cachePayload: { profile, targetRole, completedSkills, projectLines },
       forceRefresh,
       jsonSchema: SUMMARY_SCHEMA,
       reasoningEffort: 'low',
       maxCompletionTokens: 2048,
       systemPrompt:
-        'You are CareerOS Professional Identity Coach. Craft a crisp LinkedIn headline, a 2-3 sentence resume professional summary, a concise LinkedIn About section, and 6-8 ATS keywords tailored to the student profile and projects.',
-      userPrompt: `Target career: "${targetRole}"\nStudent profile:\n${formatProfileContext(profile)}\n\nProjects:\n${
+        'You are CareerOS Professional Identity Coach. Craft a crisp LinkedIn headline, a 2-3 sentence resume professional summary, a concise LinkedIn About section, and 6-8 ATS keywords tailored to the student profile, skills, and projects.',
+      userPrompt: `Target career: "${targetRole}"\nStudent profile:\n${formatProfileContext(profile)}${
+        completedSkills.length
+          ? `\nVerified/Earned skills: ${completedSkills.join(', ')}`
+          : ''
+      }\n\nProjects:\n${
         projectLines.length ? projectLines.join('\n') : 'None added yet'
       }`,
+    });
+
+    return res.json({ ok: true, cached: result.cached, data: result.data });
+  } catch (error) {
+    return handleRouteError(res, error);
+  }
+});
+
+// 5. Opportunities (Application Pitch & Prep)
+router.post('/opportunity-pitch', async (req, res) => {
+  try {
+    const profile = validateProfile(req.body?.profile);
+    const rawOpp = req.body?.opportunity;
+    if (!rawOpp || typeof rawOpp !== 'object') {
+      throw new AiServiceError(
+        400,
+        'INVALID_OPPORTUNITY',
+        'Select a valid opportunity before generating an application pitch.'
+      );
+    }
+
+    const opportunity = {
+      title: sanitizeString(rawOpp.title, 160),
+      organization: sanitizeString(rawOpp.organization, 140),
+      category: sanitizeString(rawOpp.category, 60),
+      deadline: sanitizeString(rawOpp.deadline, 60),
+      description: sanitizeString(rawOpp.description || rawOpp.summary, 1200),
+    };
+
+    if (!opportunity.title) {
+      throw new AiServiceError(
+        400,
+        'INVALID_OPPORTUNITY',
+        'Opportunity title is required to generate an application pitch.'
+      );
+    }
+
+    const completedSkills = sanitizeStringArray(req.body?.completedSkills, 25, 60);
+    const projects = Array.isArray(req.body?.projects) ? req.body.projects : [];
+    const projectLines = projects
+      .slice(0, 5)
+      .map(
+        (p) =>
+          `- ${sanitizeString(p?.title, 100)} (${sanitizeString(p?.status, 30)}): ${sanitizeString(p?.highlight || p?.description, 180)}`
+      )
+      .filter(Boolean);
+    const forceRefresh = Boolean(req.body?.forceRefresh);
+
+    const result = await runStructuredCompletion({
+      namespace: 'opportunity-pitch',
+      cachePayload: { profile, opportunity, completedSkills, projectLines },
+      forceRefresh,
+      jsonSchema: OPPORTUNITY_PITCH_SCHEMA,
+      reasoningEffort: 'low',
+      maxCompletionTokens: 2048,
+      systemPrompt:
+        'You are CareerOS Application Coach. Generate a tailored, authentic student application pitch, concise fit summary, 3-4 talking points grounded in the student actual skills/projects, and a practical prep checklist for the given opportunity.',
+      userPrompt: `Student profile:\n${formatProfileContext(profile)}${
+        completedSkills.length
+          ? `\nActive/Completed Skills: ${completedSkills.join(', ')}`
+          : ''
+      }\n\nStudent Projects:\n${
+        projectLines.length ? projectLines.join('\n') : 'None listed yet'
+      }\n\nOpportunity Details:\nTitle: ${opportunity.title}\nOrganisation: ${
+        opportunity.organization || 'Not specified'
+      }\nCategory: ${opportunity.category || 'Student Opportunity'}\nDeadline: ${
+        opportunity.deadline || 'Not specified'
+      }\nDescription: ${opportunity.description || 'Not provided'}`,
+    });
+
+    return res.json({ ok: true, cached: result.cached, data: result.data });
+  } catch (error) {
+    return handleRouteError(res, error);
+  }
+});
+
+// 7B. Internships & Jobs (Role Fit Analyzer & Tailored Cover Note)
+router.post('/role-fit', async (req, res) => {
+  try {
+    const profile = validateProfile(req.body?.profile);
+    const jobDescription = sanitizeString(req.body?.jobDescription, 8000);
+
+    if (jobDescription.length < 30) {
+      throw new AiServiceError(
+        400,
+        'INVALID_JOB_DESCRIPTION',
+        'Please paste at least 30 characters of a job description before running Role Fit analysis.'
+      );
+    }
+
+    const rawJob = req.body?.job || {};
+    const job = {
+      company: sanitizeString(rawJob.company, 120),
+      role: sanitizeString(rawJob.role, 140),
+      location: sanitizeString(rawJob.location, 100),
+      deadline: sanitizeString(rawJob.deadline, 60),
+    };
+
+    const completedSkills = sanitizeStringArray(req.body?.completedSkills, 25, 60);
+    const projects = Array.isArray(req.body?.projects) ? req.body.projects : [];
+    const projectLines = projects
+      .slice(0, 5)
+      .map(
+        (p) =>
+          `- ${sanitizeString(p?.title, 100)} (${sanitizeString(p?.status, 30)}): ${sanitizeString(p?.highlight || p?.description, 180)}`
+      )
+      .filter(Boolean);
+    const forceRefresh = Boolean(req.body?.forceRefresh);
+
+    const result = await runStructuredCompletion({
+      namespace: 'role-fit',
+      cachePayload: { profile, job, jobDescription, completedSkills, projectLines },
+      forceRefresh,
+      jsonSchema: ROLE_FIT_SCHEMA,
+      reasoningEffort: 'medium',
+      maxCompletionTokens: 2600,
+      systemPrompt:
+        'You are CareerOS Role Fit & Outreach Coach. Compare a college student profile, verified skills, and portfolio projects honestly against the supplied job description. Score fit 0-100, list matching strengths, missing gaps, 2-3 quick resume tweaks, and write a concise, tailored cover note / recruiter outreach message without inventing experience.',
+      userPrompt: `Student profile:\n${formatProfileContext(profile)}${
+        completedSkills.length
+          ? `\nActive/Completed Skills: ${completedSkills.join(', ')}`
+          : ''
+      }\n\nStudent Projects:\n${
+        projectLines.length ? projectLines.join('\n') : 'None listed yet'
+      }\n\nTarget Role Metadata:\nCompany: ${job.company || 'Not specified'}\nRole: ${
+        job.role || profile.targetRole || 'Not specified'
+      }\nLocation: ${job.location || 'Not specified'}\n\nJob Description:\n${jobDescription}`,
     });
 
     return res.json({ ok: true, cached: result.cached, data: result.data });
@@ -363,17 +497,34 @@ export async function handleAgentRequest(req, res) {
           percent: Number(careerStateSummary.roadmapPercent) || 0,
           nextTask: sanitizeString(careerStateSummary.nextTask, 140) || null,
         },
-        completedSkills: sanitizeStringArray(careerStateSummary.completedSkills, 20, 50),
+        completedSkills: sanitizeStringArray(careerStateSummary.completedSkills, 25, 50),
+        skillGaps: Array.isArray(careerStateSummary.skillGaps)
+          ? careerStateSummary.skillGaps.slice(0, 6).map((g) => ({
+              skill: sanitizeString(g?.skill, 80),
+              priority: sanitizeString(g?.priority, 20),
+            }))
+          : [],
+        nextRecommendedTopic:
+          sanitizeString(careerStateSummary.nextRecommendedTopic, 140) || null,
         completedResources: Number(careerStateSummary.completedResources) || 0,
         projects: Array.isArray(careerStateSummary.projects)
-          ? careerStateSummary.projects.slice(0, 6).map((p) => ({
+          ? careerStateSummary.projects.slice(0, 8).map((p) => ({
               title: sanitizeString(p?.title, 80),
               status: sanitizeString(p?.status, 30),
+              highlight: sanitizeString(p?.highlight, 120) || undefined,
             }))
           : [],
         savedOpportunities: Number(careerStateSummary.savedOpportunities) || 0,
+        trackedOpportunities: Array.isArray(careerStateSummary.trackedOpportunities)
+          ? careerStateSummary.trackedOpportunities.slice(0, 6).map((o) => ({
+              title: sanitizeString(o?.title, 80),
+              category: sanitizeString(o?.category, 40),
+              status: sanitizeString(o?.status, 30),
+            }))
+          : [],
         trackedApplications: Array.isArray(careerStateSummary.trackedApplications)
-          ? careerStateSummary.trackedApplications.slice(0, 6).map((j) => ({
+          ? careerStateSummary.trackedApplications.slice(0, 8).map((j) => ({
+              company: sanitizeString(j?.company, 60) || undefined,
               role: sanitizeString(j?.role, 80),
               status: sanitizeString(j?.status, 30),
             }))
@@ -382,6 +533,8 @@ export async function handleAgentRequest(req, res) {
           careerStateSummary.resumeScore != null
             ? Number(careerStateSummary.resumeScore)
             : null,
+        resumeGaps: sanitizeStringArray(careerStateSummary.resumeGaps, 6, 160),
+        achievements: sanitizeStringArray(careerStateSummary.achievements, 6, 140),
       },
       null,
       2
@@ -390,7 +543,7 @@ export async function handleAgentRequest(req, res) {
     const { reply } = await runAgentCompletion({
       reasoningEffort: 'medium',
       maxCompletionTokens: 1600,
-      systemPrompt: `You are CareerOS's personal AI Career Agent for college students. Be calm, encouraging, practical, and grounded strictly in this student's actual CareerOS state. Format responses in clean plain text with short paragraphs and simple numbered or bulleted lines; do not use Markdown tables, **bold** markers, or HTML tags.\n\nStudent Profile:\n${formatProfileContext(profile)}\n\nCompact CareerOS State Summary:\n${compactStateJson}`,
+      systemPrompt: `You are CareerOS's personal AI Career Agent for college students. Be calm, encouraging, practical, and grounded strictly in this student's actual CareerOS state (reference their specific target career, completed skills, skill gaps, resume score/gaps, projects, achievements, saved opportunities, and active job applications where relevant). Format responses in clean plain text with short paragraphs, simple numbered or bulleted lines, and optional **bold** emphasis for key headings/items; do not use Markdown tables or HTML tags.\n\nStudent Profile:\n${formatProfileContext(profile)}\n\nCompact CareerOS State Summary:\n${compactStateJson}`,
       messages: cleanMessages,
     });
 

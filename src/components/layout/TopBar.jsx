@@ -1,4 +1,4 @@
-import { Menu, Pencil, RotateCcw, UserCheck, UserPlus } from 'lucide-react';
+import { DatabaseBackup, Menu, Pencil, RotateCcw, UserCheck, UserPlus } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CAREER_BLOCKS } from '../../data/careerBlocks';
 import { useCareer } from '../../context/CareerContext';
@@ -7,6 +7,8 @@ export function TopBar({
   onOpenMobileMenu,
   onEditProfile,
   onCreatePersonalProfile,
+  onOpenBackupModal,
+  aiHealth = { status: 'checking', aiConfigured: false },
 }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -45,6 +47,46 @@ export function TopBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <span
+            title={
+              aiHealth.status === 'ready'
+                ? 'Backend AI service connected'
+                : aiHealth.status === 'unconfigured'
+                  ? 'Backend connected, but GROQ_API_KEY is not configured'
+                  : aiHealth.status === 'offline'
+                    ? 'Backend AI server unreachable'
+                    : 'Checking AI backend status'
+            }
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+              aiHealth.status === 'ready'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : aiHealth.status === 'unconfigured'
+                  ? 'border-amber-200 bg-amber-50 text-amber-700'
+                  : aiHealth.status === 'offline'
+                    ? 'border-red-200 bg-red-50 text-red-700'
+                    : 'border-slate-200 bg-slate-50 text-slate-500'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                aiHealth.status === 'ready'
+                  ? 'bg-emerald-600'
+                  : aiHealth.status === 'unconfigured'
+                    ? 'bg-amber-600'
+                    : aiHealth.status === 'offline'
+                      ? 'bg-red-600'
+                      : 'bg-slate-400'
+              }`}
+            />
+            {aiHealth.status === 'ready'
+              ? 'AI Ready'
+              : aiHealth.status === 'unconfigured'
+                ? 'AI Key Missing'
+                : aiHealth.status === 'offline'
+                  ? 'AI Offline'
+                  : 'AI Checking'}
+          </span>
+
           {isDemoMode ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
               Demo Mode
@@ -63,6 +105,17 @@ export function TopBar({
             <Pencil className="h-3.5 w-3.5" />
             Edit Profile
           </button>
+
+          {onOpenBackupModal && (
+            <button
+              type="button"
+              onClick={onOpenBackupModal}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              <DatabaseBackup className="h-3.5 w-3.5" />
+              Backup
+            </button>
+          )}
 
           {isDemoMode ? (
             <>
