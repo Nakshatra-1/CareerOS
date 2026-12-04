@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
 import { BlockPageHeader } from '../components/shared/BlockPageHeader';
+import { ProfileRequiredState } from '../components/shared/ProfileRequiredState';
 import {
   EmptyState,
   ErrorState,
@@ -32,6 +33,24 @@ export function RoadmapPage() {
   const [expandedMilestoneId, setExpandedMilestoneId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const modeKey = careerOSState?.mode || 'personal';
+  useEffect(() => {
+    setRoleInput(activeCareer || '');
+    setError(null);
+  }, [modeKey, activeCareer]);
+
+  if (!profile) {
+    return (
+      <div className="space-y-6 animate-page-enter">
+        <BlockPageHeader blockId="roadmap" />
+        <ProfileRequiredState
+          title="Create your profile to build a career roadmap"
+          description="Your weekly study hours, skills, and target career shape a 3-phase milestone roadmap tailored to your pace."
+        />
+      </div>
+    );
+  }
 
   const roadmap = careerOSState?.roadmap || {};
   const phases = roadmap.phases || [];
@@ -74,7 +93,7 @@ export function RoadmapPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-page-enter">
       <BlockPageHeader
         blockId="roadmap"
         action={
@@ -82,7 +101,7 @@ export function RoadmapPage() {
             type="button"
             onClick={() => handleGenerate(phases.length > 0)}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B85C38] px-4 py-2 text-xs font-semibold text-[#FFF8F0] shadow-xs transition hover:bg-[#C96A44] disabled:opacity-50"
           >
             {phases.length > 0 ? (
               <>
@@ -99,11 +118,11 @@ export function RoadmapPage() {
         }
       />
 
-      <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:grid-cols-12 sm:items-end">
+      <section className="surface-card grid gap-4 rounded-2xl p-5 sm:grid-cols-12 sm:items-end">
         <div className="sm:col-span-6">
           <label
             htmlFor="roadmap-target-role"
-            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#B6A695]"
           >
             Active Target Career
           </label>
@@ -113,27 +132,27 @@ export function RoadmapPage() {
             value={roleInput}
             onChange={(e) => setRoleInput(e.target.value)}
             placeholder={profile.careerGoals || 'e.g., Full-Stack AI Engineer'}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input mt-1.5 w-full rounded-xl px-3.5 py-2 text-sm"
           />
         </div>
 
         <div className="sm:col-span-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#8C7D6E]">
             Weekly Pace
           </p>
-          <p className="mt-1.5 text-sm font-bold text-slate-900">
+          <p className="mt-1.5 text-sm font-bold text-[#F1E5D5]">
             {profile.weeklyHours} hrs/week
           </p>
         </div>
 
         <div className="sm:col-span-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-600">Progress</span>
-            <span className="font-bold text-teal-700">{roadmapProgress.percent}%</span>
+            <span className="font-semibold text-[#B6A695]">Progress</span>
+            <span className="font-bold text-[#D99A52]">{roadmapProgress.percent}%</span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#171411]">
             <div
-              className="h-full rounded-full bg-teal-700 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-[#B85C38] to-[#D99A52] transition-all duration-500"
               style={{ width: `${roadmapProgress.percent}%` }}
             />
           </div>
@@ -141,10 +160,9 @@ export function RoadmapPage() {
       </section>
 
       {isDemoStarter && phases.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-          <strong>Sample Demo Roadmap:</strong> Pre-seeded starter milestones with 2
-          completed tasks. Click <strong>Refresh Based on Progress</strong> to generate a
-          fresh Groq AI plan.
+        <div className="rounded-xl border border-[#D99A52]/30 bg-[#3B2916]/75 px-4 py-2.5 text-xs text-[#EEDCC5]">
+          <strong>Demo Starter Roadmap:</strong> Pre-seeded starter milestones. Click{' '}
+          <strong>Refresh Based on Progress</strong> to generate a fresh Groq AI plan.
         </div>
       )}
 
@@ -169,7 +187,7 @@ export function RoadmapPage() {
             <button
               type="button"
               onClick={() => handleGenerate(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#B85C38] px-4 py-2.5 text-xs font-semibold text-[#FFF8F0] transition hover:bg-[#C96A44]"
             >
               <Sparkles className="h-4 w-4" />
               Generate Personalised Roadmap
@@ -183,16 +201,17 @@ export function RoadmapPage() {
           {phases.map((phase, idx) => (
             <section
               key={phase.id || phase.title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+              style={{ animationDelay: `${idx * 50}ms` }}
+              className="surface-card rounded-2xl p-5 animate-card-enter"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1E5D5]/10 pb-3">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#D99A52]">
                     Phase {idx + 1} • {phase.timeline}
                   </span>
-                  <h2 className="text-base font-bold text-slate-900">{phase.title}</h2>
+                  <h2 className="text-base font-bold text-[#F1E5D5]">{phase.title}</h2>
                 </div>
-                <p className="text-xs text-slate-600">{phase.learningGoal}</p>
+                <p className="text-xs text-[#B6A695]">{phase.learningGoal}</p>
               </div>
 
               <div className="mt-4 space-y-2.5">
@@ -205,8 +224,8 @@ export function RoadmapPage() {
                       key={milestone.id}
                       className={`rounded-xl border p-4 transition ${
                         done
-                          ? 'border-emerald-200 bg-emerald-50/50'
-                          : 'border-slate-200 bg-slate-50/50'
+                          ? 'border-[#7CA978]/35 bg-[#2A3A28]/45'
+                          : 'border-[#F1E5D5]/10 bg-[#171411]/80'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -216,21 +235,21 @@ export function RoadmapPage() {
                           className="flex flex-1 items-start gap-3 text-left"
                         >
                           {done ? (
-                            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+                            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#8EC089]" />
                           ) : (
-                            <Circle className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
+                            <Circle className="mt-0.5 h-5 w-5 shrink-0 text-[#8C7D6E]" />
                           )}
                           <div>
                             <p
                               className={`text-sm font-semibold ${
                                 done
-                                  ? 'text-emerald-900 line-through'
-                                  : 'text-slate-900'
+                                  ? 'text-[#A6D3A1] line-through'
+                                  : 'text-[#F1E5D5]'
                               }`}
                             >
                               {milestone.title}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-600">
+                            <p className="mt-0.5 text-xs text-[#B6A695]">
                               {milestone.description}
                             </p>
                           </div>
@@ -241,7 +260,7 @@ export function RoadmapPage() {
                           onClick={() =>
                             setExpandedMilestoneId(expanded ? null : milestone.id)
                           }
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-white"
+                          className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#D99A52] hover:bg-[#30231C]"
                         >
                           {expanded ? (
                             <>
@@ -256,13 +275,13 @@ export function RoadmapPage() {
                       </div>
 
                       {expanded && (
-                        <div className="mt-3 space-y-2 border-t border-slate-200/70 pt-3 pl-8 text-xs text-slate-700">
+                        <div className="mt-3 space-y-2 border-t border-[#F1E5D5]/10 pt-3 pl-8 text-xs text-[#B6A695]">
                           {milestone.skills?.length > 0 && (
                             <div className="flex flex-wrap gap-1.5">
                               {milestone.skills.map((skill) => (
                                 <span
                                   key={skill}
-                                  className="rounded-md bg-white px-2 py-0.5 font-medium text-teal-700 ring-1 ring-teal-200/70"
+                                  className="rounded-md border border-[#D99A52]/25 bg-[#30231C] px-2 py-0.5 font-medium text-[#D99A52]"
                                 >
                                   +{skill}
                                 </span>
@@ -270,7 +289,7 @@ export function RoadmapPage() {
                             </div>
                           )}
                           {milestone.tasks?.length > 0 && (
-                            <ul className="list-disc space-y-1 pl-4">
+                            <ul className="list-disc space-y-1 pl-4 text-[#E3D5C3]">
                               {milestone.tasks.map((task) => (
                                 <li key={task}>{task}</li>
                               ))}

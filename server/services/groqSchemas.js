@@ -324,3 +324,59 @@ export const INTERVIEW_SCHEMA = {
     },
   },
 };
+
+export const OPPORTUNITY_PITCH_SCHEMA = {
+  name: 'opportunity_pitch_response',
+  strict: true,
+  schema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['fitSummary', 'applicationPitch', 'keyTalkingPoints', 'prepChecklist'],
+    properties: {
+      fitSummary: { type: 'string' },
+      applicationPitch: { type: 'string' },
+      keyTalkingPoints: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+      prepChecklist: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+    },
+  },
+};
+
+export const ROLE_FIT_SCHEMA = {
+  name: 'role_fit_response',
+  strict: true,
+  schema: {
+    type: 'object',
+    additionalProperties: false,
+    required: [
+      'fitScore',
+      'fitSummary',
+      'matchingStrengths',
+      'missingGaps',
+      'resumeTweaks',
+      'coverNote',
+    ],
+    properties: {
+      fitScore: { type: 'integer' },
+      fitSummary: { type: 'string' },
+      matchingStrengths: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+      missingGaps: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+      resumeTweaks: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+      coverNote: { type: 'string' },
+    },
+  },
+};

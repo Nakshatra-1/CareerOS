@@ -5,10 +5,10 @@ export function LoadingState({ message = 'Loading...' }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs"
+      className="surface-card flex flex-col items-center justify-center rounded-2xl p-10 text-center"
     >
-      <Loader2 className="h-7 w-7 animate-spin text-teal-700" />
-      <p className="mt-3 text-sm font-medium text-slate-600">{message}</p>
+      <Loader2 className="h-7 w-7 animate-spin text-[#D99A52]" />
+      <p className="mt-3 text-sm font-medium text-[#B6A695]">{message}</p>
     </div>
   );
 }
@@ -21,18 +21,18 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"
+      className="rounded-2xl border border-[#D96B52]/35 bg-[#3A1F1A]/85 p-4 text-[#F1E5D5]"
     >
       <div className="flex items-start gap-3">
-        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#F1A391]" />
         <div className="flex-1">
-          <h3 className="text-sm font-semibold">{title}</h3>
-          <p className="mt-1 text-sm text-red-700">{message}</p>
+          <h3 className="text-sm font-semibold text-[#F1E5D5]">{title}</h3>
+          <p className="mt-1 text-sm text-[#E5BEB5]">{message}</p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-800"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#B85C38] px-3 py-1.5 text-xs font-semibold text-[#FFF8F0] transition hover:bg-[#C96A44]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Try again
@@ -51,12 +51,12 @@ export function EmptyState({
   action,
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+    <div className="surface-card flex flex-col items-center justify-center rounded-2xl border-dashed border-[#F1E5D5]/15 px-6 py-10 text-center">
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D99A52]/25 bg-[#30231C] text-[#D99A52]">
         <Icon className="h-5 w-5" />
       </div>
-      <h3 className="mt-3 text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-600">{description}</p>
+      <h3 className="mt-3 text-base font-semibold text-[#F1E5D5]">{title}</h3>
+      <p className="mt-1 max-w-md text-sm text-[#B6A695]">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

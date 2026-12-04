@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import { Info } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { AlertTriangle, Info, RefreshCw } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { ProfileModal } from '../profile/ProfileModal';
+import { BackupModal } from '../profile/BackupModal';
 import { useCareer } from '../../context/CareerContext';
+import { fetchBackendHealth } from '../../services/apiClient';
 
 export function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -12,11 +14,41 @@ export function AppShell() {
     open: false,
     mode: 'edit',
   });
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [aiHealth, setAiHealth] = useState({
+    status: 'checking',
+    aiConfigured: false,
+  });
+  const [healthBannerDismissed, setHealthBannerDismissed] = useState(false);
+
+  const { pathname } = useLocation();
   const { isDemoMode, hasSavedPersonalProfile, resumePersonalProfile, resetDemoData } =
     useCareer();
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+
+  const checkHealth = useCallback(async () => {
+    setAiHealth((prev) => ({ ...prev, status: 'checking' }));
+    try {
+      const data = await fetchBackendHealth();
+      if (data?.ok && data?.aiConfigured) {
+        setAiHealth({ status: 'ready', aiConfigured: true });
+      } else {
+        setAiHealth({ status: 'unconfigured', aiConfigured: false });
+      }
+    } catch {
+      setAiHealth({ status: 'offline', aiConfigured: false });
+    }
+  }, []);
+
+  useEffect(() => {
+    checkHealth();
+  }, [checkHealth]);
+
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-[#171411] text-[#F1E5D5]">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -31,16 +63,51 @@ export function AppShell() {
           onCreatePersonalProfile={() =>
             setProfileModalState({ open: true, mode: 'create' })
           }
+          onOpenBackupModal={() => setBackupModalOpen(true)}
+          aiHealth={aiHealth}
         />
 
+        {(aiHealth.status === 'offline' || aiHealth.status === 'unconfigured') &&
+          !healthBannerDismissed && (
+            <div className="border-b border-[#D96B52]/30 bg-[#3A1F1A]/85 px-4 py-2 text-xs text-[#F1E5D5] sm:px-6 print:hidden">
+              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-[#D99A52]" />
+                  <span>
+                    {aiHealth.status === 'offline'
+                      ? 'Backend server is currently unreachable. Local profile tracking, projects, and saved applications still work.'
+                      : 'Groq AI features are not configured on the server yet (GROQ_API_KEY missing). Live job browsing and local tracking remain active.'}
+                  </span>
+                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={checkHealth}
+                    className="inline-flex items-center gap-1 font-semibold text-[#D99A52] underline-offset-2 hover:underline"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Retry
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHealthBannerDismissed(true)}
+                    className="font-semibold text-[#B6A695] underline-offset-2 hover:underline"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
         {isDemoMode && (
-          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800 sm:px-6 print:hidden">
+          <div className="border-b border-[#D99A52]/25 bg-[#3B2916]/75 px-4 py-2 text-xs text-[#EEDCC5] sm:px-6 print:hidden">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2">
-                <Info className="h-4 w-4 shrink-0 text-amber-700" />
+                <Info className="h-4 w-4 shrink-0 text-[#D99A52]" />
                 <span>
-                  <strong>Demo Mode:</strong> Exploring with pre-seeded sample student
-                  data (Aarav Sharma). Your personal profile stays separate.
+                  <strong>Demo Mode:</strong> Exploring with pre-seeded demo student
+                  profile (Aarav Sharma). Your personal profile stays separate.
                 </span>
               </p>
               <div className="flex items-center gap-3">
@@ -53,14 +120,14 @@ export function AppShell() {
                       setProfileModalState({ open: true, mode: 'create' });
                     }
                   }}
-                  className="font-semibold text-teal-700 underline-offset-2 hover:underline"
+                  className="font-semibold text-[#D99A52] underline-offset-2 hover:underline"
                 >
                   {hasSavedPersonalProfile ? 'Return to My Profile' : 'Create My Profile'}
                 </button>
                 <button
                   type="button"
                   onClick={resetDemoData}
-                  className="font-semibold text-amber-800 underline-offset-2 hover:underline"
+                  className="font-semibold text-[#F1E5D5] underline-offset-2 hover:underline"
                 >
                   Reset Demo
                 </button>
@@ -85,6 +152,11 @@ export function AppShell() {
         isOpen={profileModalState.open}
         mode={profileModalState.mode}
         onClose={() => setProfileModalState({ open: false, mode: 'edit' })}
+      />
+
+      <BackupModal
+        isOpen={backupModalOpen}
+        onClose={() => setBackupModalOpen(false)}
       />
     </div>
   );

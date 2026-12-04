@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
 import { BlockPageHeader } from '../components/shared/BlockPageHeader';
+import { ProfileRequiredState } from '../components/shared/ProfileRequiredState';
 import {
   EmptyState,
   ErrorState,
@@ -39,6 +40,18 @@ export function DiscoverPage() {
   const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  if (!profile) {
+    return (
+      <div className="space-y-6 animate-page-enter">
+        <BlockPageHeader blockId="discover" />
+        <ProfileRequiredState
+          title="Create your profile to discover tailored career paths"
+          description="CareerOS matches your degree, interests, skills, and goals with realistic career tracks using Groq AI."
+        />
+      </div>
+    );
+  }
 
   const recommendations = careerOSState?.discover?.recommendations || [];
   const isDemoStarter = Boolean(careerOSState?.discover?.isDemoStarter);
@@ -70,7 +83,7 @@ export function DiscoverPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-page-enter">
       <BlockPageHeader
         blockId="discover"
         action={
@@ -78,7 +91,7 @@ export function DiscoverPage() {
             type="button"
             onClick={() => handleGenerate(recommendations.length > 0)}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B85C38] px-4 py-2 text-xs font-semibold text-[#FFF8F0] shadow-xs transition hover:bg-[#C96A44] disabled:opacity-50"
           >
             {recommendations.length > 0 ? (
               <>
@@ -96,9 +109,9 @@ export function DiscoverPage() {
       />
 
       {/* Alternative Track Explorer */}
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-xs">
+      <section className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">Explore track:</span>
+          <span className="text-xs font-semibold text-[#B6A695]">Explore track:</span>
           {EXPLORE_TRACKS.map((track) => (
             <button
               key={track}
@@ -106,8 +119,8 @@ export function DiscoverPage() {
               onClick={() => setSelectedTrack(track)}
               className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 selectedTrack === track
-                  ? 'bg-teal-50 font-semibold text-teal-700 ring-1 ring-teal-200'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                  ? 'border border-[#D99A52]/40 bg-[#30231C] font-semibold text-[#D99A52]'
+                  : 'border border-[#F1E5D5]/10 bg-[#171411] text-[#B6A695] hover:text-[#F1E5D5]'
               }`}
             >
               {track}
@@ -118,7 +131,7 @@ export function DiscoverPage() {
         {activeCareer && (
           <Link
             to="/roadmap"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#D99A52] hover:underline"
           >
             Target: {activeCareer}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -127,11 +140,9 @@ export function DiscoverPage() {
       </section>
 
       {isDemoStarter && recommendations.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-          <span>
-            <strong>Sample Demo Paths:</strong> Pre-seeded starter recommendations for
-            Aarav. Click <strong>Refresh Career Paths</strong> to run live Groq AI.
-          </span>
+        <div className="rounded-xl border border-[#D99A52]/30 bg-[#3B2916]/75 px-4 py-2.5 text-xs text-[#EEDCC5]">
+          <strong>Demo Starter Paths:</strong> Pre-seeded starter recommendations for
+          Aarav. Click <strong>Refresh Career Paths</strong> to run live Groq AI.
         </div>
       )}
 
@@ -156,7 +167,7 @@ export function DiscoverPage() {
             <button
               type="button"
               onClick={() => handleGenerate(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#B85C38] px-4 py-2.5 text-xs font-semibold text-[#FFF8F0] transition hover:bg-[#C96A44]"
             >
               <Sparkles className="h-4 w-4" />
               Discover Career Paths
@@ -167,34 +178,33 @@ export function DiscoverPage() {
 
       {!loading && recommendations.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
-          {recommendations.map((path) => {
+          {recommendations.map((path, idx) => {
             const isSelected = activeCareer === path.title;
             const isExpanded = expandedId === (path.id || path.title);
 
             return (
               <article
                 key={path.id || path.title}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition ${
-                  isSelected
-                    ? 'border-teal-700 ring-2 ring-teal-700/15'
-                    : 'border-slate-200'
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className={`surface-card surface-card-hover flex flex-col justify-between rounded-2xl p-5 animate-card-enter ${
+                  isSelected ? 'border-[#D99A52] ring-1 ring-[#D99A52]/40' : ''
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-base font-bold text-slate-900">{path.title}</h2>
-                    <span className="shrink-0 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
+                    <h2 className="text-base font-bold text-[#F1E5D5]">{path.title}</h2>
+                    <span className="shrink-0 rounded-full border border-[#D99A52]/30 bg-[#30231C] px-2.5 py-0.5 text-xs font-semibold text-[#D99A52]">
                       {path.matchScore}% Match
                     </span>
                   </div>
 
-                  <p className="mt-2 text-sm text-slate-600">{path.summary}</p>
+                  <p className="mt-2 text-sm text-[#B6A695]">{path.summary}</p>
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {path.requiredSkills?.slice(0, 4).map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+                        className="rounded-md border border-[#F1E5D5]/10 bg-[#171411] px-2 py-0.5 text-xs font-medium text-[#E3D5C3]"
                       >
                         {skill}
                       </span>
@@ -202,14 +212,14 @@ export function DiscoverPage() {
                   </div>
 
                   {isExpanded && (
-                    <div className="mt-4 space-y-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
-                      <div className="rounded-xl bg-slate-50 p-3">
-                        <strong className="text-slate-800">Why it fits you:</strong>{' '}
+                    <div className="mt-4 space-y-3 border-t border-[#F1E5D5]/10 pt-3 text-xs text-[#B6A695]">
+                      <div className="rounded-xl border border-[#F1E5D5]/10 bg-[#171411] p-3">
+                        <strong className="text-[#F1E5D5]">Why it fits you:</strong>{' '}
                         {path.whyItFits}
                       </div>
                       {path.nextSteps?.length > 0 && (
                         <div>
-                          <p className="font-semibold text-slate-800">
+                          <p className="font-semibold text-[#F1E5D5]">
                             Suggested Next Steps:
                           </p>
                           <ul className="mt-1 list-disc space-y-1 pl-4">
@@ -223,14 +233,14 @@ export function DiscoverPage() {
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1E5D5]/10 pt-3">
                   <button
                     type="button"
                     onClick={() => setActiveCareer(path.title)}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                       isSelected
-                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                        : 'bg-teal-700 text-white hover:bg-teal-800'
+                        ? 'border border-[#7CA978]/40 bg-[#2A3A28]/75 text-[#9CC997]'
+                        : 'bg-[#B85C38] text-[#FFF8F0] hover:bg-[#C96A44]'
                     }`}
                   >
                     {isSelected && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -242,7 +252,7 @@ export function DiscoverPage() {
                     onClick={() =>
                       setExpandedId(isExpanded ? null : path.id || path.title)
                     }
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#D99A52] hover:underline"
                   >
                     {isExpanded ? (
                       <>

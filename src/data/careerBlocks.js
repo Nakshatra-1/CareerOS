@@ -58,7 +58,7 @@ export const CAREER_BLOCKS = [
     path: '/opportunities',
     shortSubtitle: 'Hackathons, scholarships, and student programs',
     description:
-      'Curated sample hackathons, competitions, scholarships, and workshops with status tracking.',
+      'Official hackathon, scholarship, competition, and workshop directories plus custom event tracking and AI pitch prep.',
   },
   {
     id: 'identity',
@@ -78,9 +78,9 @@ export const CAREER_BLOCKS = [
     title: 'Internships & Jobs',
     shortTitle: 'Internships & Jobs',
     path: '/jobs',
-    shortSubtitle: 'Track applications and prep for interviews',
+    shortSubtitle: 'Explore live roles, track apps, and prep interviews',
     description:
-      'Sample role matches, application tracker, readiness checklist, and AI interview prep.',
+      'Live internships and remote roles from public feeds, personal application tracker, AI role fit, and interview prep.',
   },
   {
     id: 'agent',

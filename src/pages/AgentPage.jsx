@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Bot, Send, Trash2 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
 import { BlockPageHeader } from '../components/shared/BlockPageHeader';
+import { ProfileRequiredState } from '../components/shared/ProfileRequiredState';
 import {
   EmptyState,
   ErrorState,
@@ -15,7 +16,7 @@ function renderFormattedMessage(text) {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-slate-900">
+        <strong key={idx} className="font-semibold text-[#D99A52]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -49,6 +50,7 @@ export function AgentPage() {
   const messages = careerOSState?.agent?.messages || [];
 
   const submitHistory = async (history) => {
+    if (!profile) return;
     setLoading(true);
     setError(null);
 
@@ -72,6 +74,7 @@ export function AgentPage() {
   };
 
   const sendMessage = async (textOverride) => {
+    if (!profile) return;
     const text = (textOverride ?? input).trim();
     if (!text || loading) return;
 
@@ -88,12 +91,24 @@ export function AgentPage() {
 
   useEffect(() => {
     const incomingPrompt = location.state?.initialPrompt;
-    if (incomingPrompt && !handledInitialPromptRef.current) {
+    if (incomingPrompt && profile && !handledInitialPromptRef.current) {
       handledInitialPromptRef.current = true;
       navigate('/agent', { replace: true, state: null });
       sendMessage(incomingPrompt);
     }
-  }, [location.state]);
+  }, [location.state, profile]);
+
+  if (!profile) {
+    return (
+      <div className="space-y-6 animate-page-enter">
+        <BlockPageHeader blockId="agent" />
+        <ProfileRequiredState
+          title="Create your profile to chat with your AI Career Agent"
+          description="Your AI Career Agent grounds every recommendation in your actual CareerOS profile, skills, roadmap, projects, and saved opportunities."
+        />
+      </div>
+    );
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -101,7 +116,7 @@ export function AgentPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-page-enter">
       <BlockPageHeader
         blockId="agent"
         action={
@@ -109,7 +124,7 @@ export function AgentPage() {
             <button
               type="button"
               onClick={clearAgentMessages}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F1E5D5]/15 bg-[#221A15] px-3.5 py-2 text-xs font-semibold text-[#F1E5D5] transition hover:border-[#D99A52]/40 hover:bg-[#30231C]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear Chat
@@ -118,17 +133,26 @@ export function AgentPage() {
         }
       />
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+      <section className="surface-card rounded-2xl p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#8C7D6E]">
           Connected CareerOS Context
         </p>
-        <p className="mt-1 text-xs text-slate-600">
-          Active Career: <strong>{careerStateSummary?.activeCareer}</strong> • Roadmap:{' '}
-          <strong>
+        <p className="mt-1 text-xs text-[#B6A695]">
+          Active Career: <strong className="text-[#F1E5D5]">{careerStateSummary?.activeCareer}</strong> • Roadmap:{' '}
+          <strong className="text-[#F1E5D5]">
             {careerStateSummary?.completedMilestones}/{careerStateSummary?.totalMilestones}
           </strong>{' '}
-          • Projects: <strong>{careerStateSummary?.projects?.length || 0}</strong> •
-          Saved Opps: <strong>{careerStateSummary?.savedOpportunities || 0}</strong>
+          • Skills: <strong className="text-[#F1E5D5]">{careerStateSummary?.completedSkills?.length || 0}</strong>{' '}
+          ({careerStateSummary?.skillGaps?.length || 0} gaps) • Projects:{' '}
+          <strong className="text-[#F1E5D5]">{careerStateSummary?.projects?.length || 0}</strong> • Saved Opps:{' '}
+          <strong className="text-[#F1E5D5]">{careerStateSummary?.savedOpportunities || 0}</strong> • Active Jobs:{' '}
+          <strong className="text-[#F1E5D5]">{careerStateSummary?.trackedApplications?.length || 0}</strong>
+          {careerStateSummary?.resumeScore != null && (
+            <>
+              {' '}
+              • Resume: <strong className="text-[#D99A52]">{careerStateSummary.resumeScore}/100</strong>
+            </>
+          )}
         </p>
 
         <div className="mt-3 flex flex-wrap gap-2">
@@ -138,7 +162,7 @@ export function AgentPage() {
               type="button"
               disabled={loading}
               onClick={() => sendMessage(prompt)}
-              className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-100 disabled:opacity-50"
+              className="rounded-full border border-[#D99A52]/30 bg-[#30231C] px-3 py-1.5 text-xs font-medium text-[#D99A52] transition hover:border-[#D99A52]/60 hover:bg-[#3A2B22] disabled:opacity-50"
             >
               {prompt}
             </button>
@@ -146,7 +170,7 @@ export function AgentPage() {
         </div>
       </section>
 
-      <section className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <section className="surface-card flex flex-col rounded-2xl">
         <div className="max-h-[460px] min-h-[260px] space-y-4 overflow-y-auto p-5">
           {messages.length === 0 && !loading && (
             <EmptyState
@@ -166,8 +190,8 @@ export function AgentPage() {
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap ${
                   msg.role === 'user'
-                    ? 'bg-teal-700 text-white'
-                    : 'border border-slate-200 bg-slate-50 text-slate-800'
+                    ? 'bg-[#B85C38] text-[#FFF8F0]'
+                    : 'border border-[#F1E5D5]/10 bg-[#171411] text-[#E3D5C3]'
                 }`}
               >
                 {msg.role === 'assistant'
@@ -194,7 +218,7 @@ export function AgentPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-3 border-t border-slate-200 p-4"
+          className="flex items-center gap-3 border-t border-[#F1E5D5]/10 p-4"
         >
           <label htmlFor="agent-chat-input" className="sr-only">
             Message your AI Career Agent
@@ -205,12 +229,12 @@ export function AgentPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about careers, roadmap tasks, projects, resume feedback, or interview prep..."
-            className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            className="warm-input flex-1 rounded-xl px-4 py-2.5 text-sm"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B85C38] px-4 py-2.5 text-xs font-semibold text-[#FFF8F0] transition hover:bg-[#C96A44] disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             Send

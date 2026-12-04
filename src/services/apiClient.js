@@ -26,6 +26,69 @@ export async function fetchBackendHealth() {
   }
 }
 
+export async function fetchLiveJobs(params = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 16000);
+
+  try {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') {
+        query.set(k, String(v).trim());
+      }
+    });
+
+    const response = await fetch(`/api/ai/jobs?${query.toString()}`, {
+      method: 'GET',
+      signal: controller.signal,
+    });
+    const json = await response.json().catch(() => null);
+    if (!response.ok || !json?.ok) {
+      throw new ApiError(
+        json?.error?.message || `Unable to load live jobs (${response.status}).`,
+        response.status,
+        json?.error?.code || 'JOBS_FETCH_ERROR'
+      );
+    }
+    return json.data;
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new ApiError('Live job search timed out. Please try again.', 504, 'CLIENT_TIMEOUT');
+    }
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(
+      'Unable to reach the CareerOS backend to fetch live opportunities.',
+      0,
+      'NETWORK_ERROR'
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchLiveJobDetail({ provider, board, id }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const query = new URLSearchParams({ provider, board, id });
+    const response = await fetch(`/api/ai/jobs/detail?${query.toString()}`, {
+      method: 'GET',
+      signal: controller.signal,
+    });
+    const json = await response.json().catch(() => null);
+    if (!response.ok || !json?.ok) {
+      throw new ApiError(
+        json?.error?.message || `Unable to load job details (${response.status}).`,
+        response.status
+      );
+    }
+    return json.data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function postAiEndpoint(path, body) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 32000);
